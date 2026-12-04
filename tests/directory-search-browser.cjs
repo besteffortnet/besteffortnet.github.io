@@ -60,6 +60,16 @@ const orderKey = 'webui.row-order.v2.library';
             const box = await control.boundingBox();
             assert(box && box.y >= 0 && box.y + box.height <= height && box.x >= 0 && box.x + box.width <= width);
           }
+          const title = await page.locator('.theme-bar h1').boundingBox();
+          const buttons = await page.locator('#group-chips .chip').all();
+          let right = title.x + title.width;
+          for (const button of buttons) {
+            const box = await button.boundingBox();
+            assert(box.x >= right - 1 && box.x - right <= 10, '見出しと分類が順に隣接する');
+            assert(Math.abs((box.y + box.height / 2) - (title.y + title.height / 2)) < 2, '分類は見出しと同じ段に並ぶ');
+            right = box.x + box.width;
+          }
+          assert((await clipboardButton.boundingBox()).x >= right - 1);
           await chip('study').click();
           await clipboardButton.click();
           assert.equal(await page.evaluate(() => window.copiedList), expected);

@@ -86,14 +86,13 @@
       transition: background-color .15s ease, color .15s ease;
     }
 
-    main { max-width: 1100px; margin: 0 auto; padding: 10px 16px 56px; }
+    main { max-width: 1200px; margin: 0 auto; padding: 10px 16px 56px; }
 
     .theme-bar {
       position: sticky;
       top: 0;
       z-index: 50;
-      display: grid;
-      grid-template-columns: minmax(0, 1fr) auto auto auto;
+      display: flex;
       align-items: center;
       gap: 4px 8px;
       padding: max(4px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) 4px max(12px, env(safe-area-inset-left));
@@ -222,7 +221,10 @@
     .filter-bar[hidden] { display: none; }
     .header-utilities { display: flex; align-items: center; gap: 4px; }
     .header-utilities [hidden], #group-chips:empty { display: none; }
-    #group-chips { grid-column: 1 / -1; }
+    #group-chips { flex-wrap: nowrap; }
+    #group-chips .chip { white-space: nowrap; }
+    .theme-bar h1, .header-utilities { flex: none; }
+    .theme-bar .header-utilities { margin-inline-start: auto; }
     #copy-all-status { position: absolute; top: 100%; right: 8px; max-width: calc(100% - 16px); background: var(--paper); color: var(--ink); box-shadow: var(--shadow); border-radius: 6px; }
     #copy-all-status:not(:empty) { padding: 4px 10px; border: 1px solid var(--line); }
     .chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 0; list-style: none; }
@@ -727,9 +729,6 @@
       tbody tr.app-card > td:nth-child(2) .service-link { font-size: 14px; }
       .filter-meta { align-items: flex-start; }
       .filter-bar { grid-template-columns: minmax(0, 1fr); }
-      #group-chips { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 2px; }
-      #group-chips:empty { display: none; }
-      #group-chips .chip { width: 100%; min-height: 44px; justify-content: center; padding: 2px; gap: 3px; white-space: nowrap; }
 
     }
 
@@ -737,23 +736,23 @@
       .chip, .service-link, .app-group > summary::before, tbody tr.app-card { transition: none; }
     }
 
-    @media (max-width: 720px) {
-      .theme-bar { grid-template-columns: minmax(0, 1fr) auto auto; }
-      .theme-bar h1 { grid-column: 1; grid-row: 1; }
-      .toolbar-actions { grid-column: 1 / -1; grid-row: 2; }
-      .version-link { grid-column: 2; grid-row: 1; }
-      .header-utilities { grid-column: 3; grid-row: 1; }
+    @media (max-width: 1200px) {
+      .theme-bar { gap: 4px; }
+      #group-chips { gap: 3px; }
+      #group-chips .chip { padding-inline: 6px; gap: 2px; }
+    }
+    @media (max-width: 1000px) {
+      .theme-bar:not(.compact-menu-ready) { flex-wrap: wrap; }
+      .theme-bar:not(.compact-menu-ready) .toolbar-actions { flex-wrap: wrap; }
+      .theme-bar.compact-menu-ready .more-toggle { display: inline-flex; }
       .help-menu { position: static; }
-      .help-content { right: 12px; }
-      .theme-bar.compact-menu-ready { grid-template-columns: minmax(0, 1fr) auto auto auto; }
-      .theme-bar.compact-menu-ready .more-toggle { display: inline-flex; grid-column: 2; grid-row: 1; }
-      .theme-bar.compact-menu-ready .version-link { grid-column: 3; grid-row: 1; }
-      .theme-bar.compact-menu-ready .header-utilities { grid-column: 4; grid-row: 1; }
       .theme-bar.compact-menu-ready .toolbar-actions {
         display: none;
         position: absolute;
         top: calc(100% + 4px);
-        right: max(12px, env(safe-area-inset-right));
+        right: max(4px, env(safe-area-inset-right));
+        max-width: calc(100% - 8px);
+        flex-wrap: wrap;
         padding: 8px;
         background: var(--paper);
         border: 1px solid var(--line-strong);
@@ -761,14 +760,28 @@
         box-shadow: var(--shadow);
       }
       .theme-bar.compact-menu-ready[data-menu-open="true"] .toolbar-actions { display: flex; }
-      .theme-bar.compact-menu-ready .help-content { right: -12px; }
+      .theme-bar.compact-menu-ready .help-content { right: 0; max-width: 100%; }
     }
-    @media (max-width: 550px) {
-      #group-chips .chip { flex-direction: column; gap: 0; font-size: .83rem; line-height: 1.25; }
+    @media (max-width: 660px) {
+      .theme-bar { padding-inline: max(4px, env(safe-area-inset-left)) max(4px, env(safe-area-inset-right)); gap: 3px; }
+      .theme-bar h1 { font-size: 0; }
+      .theme-bar h1::before { content: 'アプリ一覧'; font-size: .85rem; }
+      #group-chips { gap: 2px; }
+      #group-chips .chip { padding-inline: 2px; gap: 1px; font-size: .8rem; min-height: 44px; }
+      .header-utilities { gap: 2px; }
     }
-    @media (max-width: 360px) {
-      .theme-bar.compact-menu-ready h1 { font-size: 0; }
-      .theme-bar.compact-menu-ready h1::before { content: 'WebUI一覧'; font-size: 1rem; }
+    @media (max-width: 470px) {
+      .header-utilities { flex-direction: column; gap: 1px; }
+      .header-utilities .icon-control { width: 34px; height: 25px; }
+      #group-chips .chip { font-size: .75rem; padding-inline: 1px; }
+      .theme-bar h1::before { font-size: .77rem; }
+    }
+    @media (max-width: 380px) {
+      .theme-bar { padding-inline: max(2px, env(safe-area-inset-left)) max(2px, env(safe-area-inset-right)); gap: 2px; }
+      #group-chips { gap: 1px; }
+      #group-chips .chip { padding-inline: 0; border-inline: 0; gap: 0; letter-spacing: -.035em; }
+      #group-chips .chip-count { font-size: .7rem; }
+      .header-utilities .icon-control { width: 30px; }
     }
     /* ドラッグ着地先のプレースホルダー */
     tbody tr.drag-placeholder {
@@ -811,9 +824,15 @@
 <body>
   <nav class="theme-bar" aria-label="アプリ一覧の操作">
     <h1 aria-label="WebUIアプリ一覧">WebUIアプリ一覧</h1>
+    <ul class="chips" id="group-chips" aria-label="グループで絞り込み"></ul>
+    <div class="header-utilities">
+      <button type="button" id="copy-all-links" class="icon-control" aria-label="全アプリのサービスURLとリポジトリURLをコピー" title="全アプリのURLをコピー" hidden>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"></rect><path d="M16 4H6a2 2 0 0 0-2 2v10"></path></svg>
+      </button>
     <button type="button" id="more-toggle" class="more-toggle icon-control" aria-label="一覧操作メニューを開く" aria-expanded="false" aria-controls="toolbar-actions" title="一覧操作メニューを開く">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true" focusable="false"><circle cx="5" cy="12" r="1"></circle><circle cx="12" cy="12" r="1"></circle><circle cx="19" cy="12" r="1"></circle></svg>
     </button>
+    </div>
     <div class="toolbar-actions" id="toolbar-actions">
       <a class="featured-app icon-control" href="https://192.168.68.221:8013/" rel="noopener" aria-label="Webアプリ共通化を開く" title="Webアプリ共通化を開く">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3" y="3" width="7" height="7" rx="1"></rect><rect x="14" y="3" width="7" height="7" rx="1"></rect><rect x="3" y="14" width="7" height="7" rx="1"></rect><rect x="14" y="14" width="7" height="7" rx="1"></rect></svg>
@@ -838,12 +857,7 @@
           <p>観測時刻の取得にはLAN接続と証明書の信頼が必要です。</p>
         </div>
       </details>
-    </div>
     <a class="version-link" href="webui-releases.html" aria-label="バージョン履歴と復元方法を開く">v2026.11.16.2</a>
-    <div class="header-utilities">
-      <button type="button" id="copy-all-links" class="icon-control" aria-label="全アプリのサービスURLとリポジトリURLをコピー" title="全アプリのURLをコピー" hidden>
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"></rect><path d="M16 4H6a2 2 0 0 0-2 2v10"></path></svg>
-      </button>
     <button type="button" id="theme-toggle" class="theme-toggle" aria-label="ダークモードに切り替え" title="ダークモードに切り替え">
           <svg class="icon-sun" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
             <circle cx="12" cy="12" r="4"></circle>
@@ -854,7 +868,6 @@
           </svg>
         </button>
     </div>
-    <ul class="chips" id="group-chips" aria-label="グループで絞り込み"></ul>
     <span id="copy-all-status" role="status"></span>
   </nav>
   <script>
@@ -864,7 +877,7 @@
       const actions = document.getElementById('toolbar-actions');
       const help = document.getElementById('toolbar-help');
       if (!bar || !toggle || !actions || !help) return;
-      const mobile = window.matchMedia('(max-width: 720px)');
+      const mobile = window.matchMedia('(max-width: 1000px)');
       function setOpen(open, focusToggle) {
         bar.dataset.menuOpen = String(open);
         toggle.setAttribute('aria-expanded', String(open));
