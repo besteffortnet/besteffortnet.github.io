@@ -220,55 +220,11 @@
     /* 検索・絞り込み（JS が使えるときだけ表示する） */
     .filter-bar { display: grid; gap: 10px; margin: 6px 0 20px; }
     .filter-bar[hidden] { display: none; }
-    .filter-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; }
-    .search-field { position: relative; flex: 1 1 280px; min-width: 0; }
-    .search-field > svg {
-      position: absolute;
-      top: 50%;
-      left: 13px;
-      width: 18px;
-      height: 18px;
-      color: var(--muted);
-      transform: translateY(-50%);
-      pointer-events: none;
-    }
-    .search-field input {
-      width: 100%;
-      min-height: 44px;
-      padding: 9px 44px 9px 40px;
-      color: var(--ink);
-      background: var(--paper);
-      border: 1px solid var(--line-strong);
-      border-radius: 10px;
-      font: inherit;
-      font-size: 1rem;
-      transition: border-color .15s ease, box-shadow .15s ease;
-    }
-    .search-field input::placeholder { color: var(--muted); opacity: 1; }
-    .search-field input::-webkit-search-cancel-button { display: none; }
-    .search-field input:hover { border-color: var(--accent); }
-    .search-field input:focus-visible { border-color: var(--accent); outline: 3px solid var(--outline); outline-offset: 2px; }
-    .search-clear {
-      position: absolute;
-      top: 50%;
-      right: 4px;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      width: 36px;
-      height: 36px;
-      padding: 0;
-      color: var(--muted);
-      background: transparent;
-      border: 0;
-      border-radius: 8px;
-      cursor: pointer;
-      transform: translateY(-50%);
-    }
-    .search-clear[hidden] { display: none; }
-    .search-clear:hover { color: var(--accent); background: var(--hover); }
-    .search-clear:focus-visible { outline: 3px solid var(--outline); outline-offset: 1px; }
-    .search-clear svg { width: 16px; height: 16px; pointer-events: none; }
+    .header-utilities { display: flex; align-items: center; gap: 4px; }
+    .header-utilities [hidden], #group-chips:empty { display: none; }
+    #group-chips { grid-column: 1 / -1; }
+    #copy-all-status { position: absolute; top: 100%; right: 8px; max-width: calc(100% - 16px); background: var(--paper); color: var(--ink); box-shadow: var(--shadow); border-radius: 6px; }
+    #copy-all-status:not(:empty) { padding: 4px 10px; border: 1px solid var(--line); }
     .chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 0; list-style: none; }
     .chip {
       display: inline-flex;
@@ -771,13 +727,14 @@
       tbody tr.app-card > td:nth-child(2) .service-link { font-size: 14px; }
       .filter-meta { align-items: flex-start; }
       .filter-bar { grid-template-columns: minmax(0, 1fr); }
-      #group-chips { flex-wrap: nowrap; overflow-x: auto; width: 100%; min-width: 0; max-width: 100%; padding: 4px; scrollbar-width: thin; }
-      #group-chips > li { flex: 0 0 auto; }
-      #group-chips .chip { white-space: nowrap; }
+      #group-chips { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 2px; }
+      #group-chips:empty { display: none; }
+      #group-chips .chip { width: 100%; min-height: 44px; justify-content: center; padding: 2px; gap: 3px; white-space: nowrap; }
+
     }
 
     @media (prefers-reduced-motion: reduce) {
-      .chip, .service-link, .search-field input, .app-group > summary::before, tbody tr.app-card { transition: none; }
+      .chip, .service-link, .app-group > summary::before, tbody tr.app-card { transition: none; }
     }
 
     @media (max-width: 720px) {
@@ -785,13 +742,13 @@
       .theme-bar h1 { grid-column: 1; grid-row: 1; }
       .toolbar-actions { grid-column: 1 / -1; grid-row: 2; }
       .version-link { grid-column: 2; grid-row: 1; }
-      .theme-toggle { grid-column: 3; grid-row: 1; }
+      .header-utilities { grid-column: 3; grid-row: 1; }
       .help-menu { position: static; }
       .help-content { right: 12px; }
       .theme-bar.compact-menu-ready { grid-template-columns: minmax(0, 1fr) auto auto auto; }
       .theme-bar.compact-menu-ready .more-toggle { display: inline-flex; grid-column: 2; grid-row: 1; }
       .theme-bar.compact-menu-ready .version-link { grid-column: 3; grid-row: 1; }
-      .theme-bar.compact-menu-ready .theme-toggle { grid-column: 4; grid-row: 1; }
+      .theme-bar.compact-menu-ready .header-utilities { grid-column: 4; grid-row: 1; }
       .theme-bar.compact-menu-ready .toolbar-actions {
         display: none;
         position: absolute;
@@ -805,6 +762,9 @@
       }
       .theme-bar.compact-menu-ready[data-menu-open="true"] .toolbar-actions { display: flex; }
       .theme-bar.compact-menu-ready .help-content { right: -12px; }
+    }
+    @media (max-width: 550px) {
+      #group-chips .chip { flex-direction: column; gap: 0; font-size: .83rem; line-height: 1.25; }
     }
     @media (max-width: 360px) {
       .theme-bar.compact-menu-ready h1 { font-size: 0; }
@@ -880,6 +840,10 @@
       </details>
     </div>
     <a class="version-link" href="webui-releases.html" aria-label="バージョン履歴と復元方法を開く">v2026.11.16.2</a>
+    <div class="header-utilities">
+      <button type="button" id="copy-all-links" class="icon-control" aria-label="全アプリのサービスURLとリポジトリURLをコピー" title="全アプリのURLをコピー" hidden>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"></rect><path d="M16 4H6a2 2 0 0 0-2 2v10"></path></svg>
+      </button>
     <button type="button" id="theme-toggle" class="theme-toggle" aria-label="ダークモードに切り替え" title="ダークモードに切り替え">
           <svg class="icon-sun" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
             <circle cx="12" cy="12" r="4"></circle>
@@ -889,6 +853,9 @@
             <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"></path>
           </svg>
         </button>
+    </div>
+    <ul class="chips" id="group-chips" aria-label="グループで絞り込み"></ul>
+    <span id="copy-all-status" role="status"></span>
   </nav>
   <script>
     (function () {
@@ -945,19 +912,10 @@
     </template>
     <p id="copy-app-status" class="visually-hidden" role="status"></p>
     <p id="order-status" class="feedback" role="status" aria-live="polite"></p>
-    <section class="filter-bar" id="filter-bar" aria-label="アプリの検索と絞り込み" hidden>
-      <div class="filter-row">
-        <div class="search-field">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path></svg>
-          <input id="app-search" type="search" inputmode="search" autocomplete="off" spellcheck="false" enterkeyhint="search" placeholder="アプリ名・ポート・概要で検索" aria-label="アプリを検索" aria-controls="filter-status">
-          <button type="button" class="search-clear" id="search-clear" aria-label="検索をクリア" title="検索をクリア" hidden>
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6 6 18"></path></svg>
-          </button>
-        </div>
-        <ul class="chips" id="group-chips" aria-label="グループで絞り込み"></ul>
-      </div>
+    <section class="filter-bar" id="filter-bar" aria-label="アプリの表示設定" hidden>
       <div class="filter-meta">
         <p id="filter-status" class="filter-status" role="status" aria-live="polite"></p>
+        <button type="button" id="clear-query" hidden>検索条件を解除</button>
         <label class="detail-all" title="全カードの詳細を開閉します">
           <span class="switch"><input type="checkbox" id="detail-all" aria-label="すべての詳細を表示"><span class="slider"></span></span>
           <span>詳細をすべて表示</span>
@@ -1102,8 +1060,8 @@
             <tr class="app-card" id="satto-yomiage-entry" data-source="chatgpt-sites" data-order-id="https://yomiage-quick.akioueki.chatgpt.site/">
               <td>27</td>
               <td><a class="service-link" href="https://yomiage-quick.akioueki.chatgpt.site/" rel="noopener">さっと読み上げ</a><span class="port-badge port-badge-standard" aria-label="接続先 URL の HTTPS 標準ポート 443。サービス内部のポートは不明" title="URLの標準ポート。サービス内部のポートは不明">HTTPS 443</span></td>
-              <td><span class="note">ChatGPT Sites（GitHubリポジトリなし）</span></td>
-              <td><div class="desc-toggle-row"><span class="desc-title">概要</span><label class="switch" title="概要の表示切替"><input type="checkbox" class="desc-switch" aria-label="さっと読み上げの概要の表示切替"><span class="slider"></span></label></div><div class="desc-text" hidden>文章を貼り付けてブラウザの音声で読み上げ。複数メモは利用中のブラウザに保存。</div></td>
+              <td><a class="repo-link" href="https://github.com/besteffortnet/satto-yomiage" rel="noopener">besteffortnet/satto-yomiage</a> <span class="note">Private</span></td>
+              <td><div class="desc-toggle-row"><span class="desc-title">概要</span><label class="switch" title="概要の表示切替"><input type="checkbox" class="desc-switch" aria-label="さっと読み上げの概要の表示切替"><span class="slider"></span></label></div><div class="desc-text" hidden>文章やURLの記事を日本語で読み上げ。日本語のSiriを優先し、読み辞書・速度変更・約30秒の前後移動に対応。メモは利用中のブラウザに保存。</div></td>
             </tr>
             <tr class="app-card">
               <td>3</td>
@@ -1399,7 +1357,7 @@
       });
     });
   </script>
-<script src="row-order.js?v=17"></script>
+<script src="row-order.js?v=18"></script>
 <script src="observation-times.js?v=2026.11.04.10"></script>
 <script>
 /* 一覧の検索・絞り込み・概要の先出し。
@@ -1408,10 +1366,9 @@
 (function () {
   'use strict';
   const bar = document.getElementById('filter-bar');
-  const input = document.getElementById('app-search');
-  if (!bar || !input) return;
+  if (!bar) return;
 
-  const clearButton = document.getElementById('search-clear');
+  const clearButton = document.getElementById('clear-query');
   const chipList = document.getElementById('group-chips');
   const statusNode = document.getElementById('filter-status');
   const detailAll = document.getElementById('detail-all');
@@ -1436,6 +1393,42 @@
     const end = text.indexOf('。');
     return end > 0 ? text.slice(0, end + 1) : text;
   }
+
+  const copyAll = document.getElementById('copy-all-links');
+  const copyStatus = document.getElementById('copy-all-status');
+  let feedbackTimer;
+  copyAll.hidden = false;
+  copyAll.addEventListener('click', async () => {
+    const entries = groups.flatMap(cardsOf).map(row => {
+      const services = Array.from(row.querySelectorAll('.service-link, .alternate-service-link'));
+      const repos = Array.from(row.querySelectorAll('.repo-link'), link => link.href);
+      return [services[0].textContent.trim(), ...services.map(link => 'サービスURL: ' + link.href),
+        'リポジトリURL: ' + (repos.join('、') || '未登録')].join('\n');
+    });
+    const text = entries.join('\n\n');
+    clearTimeout(feedbackTimer);
+    try {
+      if (navigator.clipboard?.writeText) {
+        await navigator.clipboard.writeText(text);
+      } else {
+        const field = document.createElement('textarea');
+        field.value = text;
+        field.style.cssText = 'position:fixed;top:0;left:-9999px';
+        document.body.append(field);
+        try {
+          field.select();
+          if (!document.execCommand('copy')) throw new Error('copy');
+        } finally {
+          field.remove();
+          copyAll.focus({preventScroll:true});
+        }
+      }
+      copyStatus.textContent = entries.length + '件のアプリのURLをコピーしました。';
+    } catch (_) {
+      copyStatus.textContent = 'コピーできませんでした。クリップボードの権限を確認してください。';
+    }
+    feedbackTimer = setTimeout(() => { copyStatus.textContent = ''; }, 4000);
+  });
 
   function addCopyButton(row, name) {
     const service = row.querySelector('.service-link');
@@ -1526,7 +1519,7 @@
     const count = document.createElement('span');
     count.className = 'chip-count';
     button.append(name, count);
-    button.addEventListener('click', () => setState({group: state.group === id ? 'all' : id}));
+    button.addEventListener('click', () => setState({query: '', group: state.group === id ? 'all' : id}));
     item.append(button);
     chipList.append(item);
     chips.set(id, {button, count});
@@ -1540,16 +1533,16 @@
 
   function apply() {
     const terms = normalize(state.query).split(' ').filter(Boolean);
+    bar.dataset.queryActive = String(terms.length > 0);
     const filtering = terms.length > 0 || state.group !== 'all';
-    let shown = 0, total = 0, queryTotal = 0;
+    let shown = 0, total = 0;
 
     groups.forEach(group => {
       const inGroup = state.group === 'all' || state.group === group.dataset.group;
       const cards = cardsOf(group);
-      let groupShown = 0, groupQuery = 0;
+      let groupShown = 0;
       cards.forEach(row => {
         const hit = matches(row, terms);
-        if (hit) groupQuery++;
         const visible = hit && inGroup;
         row.classList.toggle('is-filtered-out', !visible);
         if (visible) groupShown++;
@@ -1559,7 +1552,6 @@
       });
       total += cards.length;
       shown += groupShown;
-      queryTotal += groupQuery;
       group.hidden = filtering && groupShown === 0;
 
       const count = group.querySelector('.group-count');
@@ -1576,12 +1568,12 @@
         delete group.dataset.autoOpen;
       }
       const chip = chips.get(group.dataset.group);
-      if (chip) chip.count.textContent = String(groupQuery);
+      if (chip) chip.count.textContent = String(cards.length);
     });
 
-    chips.get('all').count.textContent = String(queryTotal);
+    chips.get('all').count.textContent = String(total);
     chips.forEach((chip, id) => chip.button.setAttribute('aria-pressed', String(id === state.group)));
-    clearButton.hidden = input.value === '';
+    clearButton.hidden = state.query === '';
     emptyState.hidden = shown !== 0;
     statusNode.textContent = filtering
       ? total + '件中 ' + shown + '件を表示'
@@ -1597,30 +1589,14 @@
     } catch (_) {}
   }
 
-  function setState(next, options) {
+  function setState(next) {
     Object.assign(state, next);
-    if (!(options && options.keepInput)) input.value = state.query;
     apply();
     syncUrl();
   }
 
-  input.addEventListener('input', () => setState({query: input.value}, {keepInput: true}));
-  clearButton.addEventListener('click', () => { setState({query: ''}); input.focus(); });
-  emptyReset.addEventListener('click', () => { setState({query: '', group: 'all'}); input.focus(); });
-
-  input.addEventListener('keydown', event => {
-    if (event.key !== 'Escape') return;
-    if (input.value) { event.preventDefault(); setState({query: ''}); }
-    else input.blur();
-  });
-  document.addEventListener('keydown', event => {
-    if (event.key !== '/' || event.ctrlKey || event.metaKey || event.altKey) return;
-    const target = event.target;
-    if (target && (target.isContentEditable || /^(input|textarea|select)$/i.test(target.tagName))) return;
-    event.preventDefault();
-    input.focus();
-    input.select();
-  });
+  clearButton.addEventListener('click', () => setState({query: ''}));
+  emptyReset.addEventListener('click', () => { setState({query: '', group: 'all'}); chips.get('all').button.focus(); });
 
   // 検索語で一覧が欠けている間は、保存順を壊さないよう並べ替えを止める。
   const searching = () => normalize(state.query) !== '';

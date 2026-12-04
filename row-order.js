@@ -18,7 +18,7 @@
   function initAppRow(row) {
     row.classList.add('app-card');
     const link = row.querySelector('.repo-link');
-    if (link) row.dataset.orderId = link.href;
+    if (link && !row.dataset.orderId) row.dataset.orderId = link.href;
 
     const cell = row.cells[0];
     cell.replaceChildren();
@@ -289,8 +289,7 @@
     if (e.target.closest('.spacer-remove')) return;
     const handle = e.target.closest('.row-handle');
     if (!handle || e.button !== 0 || !e.isPrimary || drag) return;
-    const search = document.getElementById('app-search');
-    if (search && String(search.value || '').normalize('NFKC').trim()) {
+    if (document.getElementById('filter-bar')?.dataset.queryActive === 'true') {
       return;
     }
     const row = handle.closest('tr');

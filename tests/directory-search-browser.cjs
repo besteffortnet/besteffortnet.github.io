@@ -30,18 +30,41 @@ const orderKey = 'webui.row-order.v2.library';
           page.on('pageerror', error => errors.push(error.message));
           await page.goto(origin + '/webui-apps.html');
 
-          const search = page.locator('#app-search');
+          const openQuery = query => page.goto(origin + '/webui-apps.html?q=' + encodeURIComponent(query));
           const status = page.locator('#filter-status');
           const visibleCards = () => page.locator('tbody tr.app-card:not(.is-filtered-out)').count();
           const chip = id => page.locator(`#group-chips .chip[data-group="${id}"]`);
           const storedGroup = id => page.evaluate(key => localStorage.getItem(key), 'webui.group.' + id);
 
-          // 初期表示: 検索欄は JS 準備後に現れ、全件を表示する。
+          // 初期表示は全件。固定バーのボタンはモバイルでも表示される。
           assert.equal(await page.locator('#filter-bar').isVisible(), true);
-          assert.equal(await visibleCards(), 24);
-          assert.equal(await status.textContent(), '全24件を表示');
+          assert.equal(await visibleCards(), 28);
+          assert.equal(await status.textContent(), '全28件を表示');
           assert.equal(await chip('all').getAttribute('aria-pressed'), 'true');
-          assert.deepEqual(await page.locator('#group-chips .chip-count').allTextContents(), ['24', '3', '7', '9', '2', '3']);
+          assert.deepEqual(await page.locator('#group-chips .chip-count').allTextContents(), ['28', '3', '8', '12', '2', '3']);
+
+          const clipboardButton = page.locator('.theme-bar #copy-all-links');
+          assert.equal(await page.locator('input[type=search]').count(), 0);
+          const expected = await page.locator('tbody tr.app-card').evaluateAll(rows => rows.map(row => [
+            row.querySelector('.service-link').textContent.trim(),
+            ...Array.from(row.querySelectorAll('.service-link, .alternate-service-link'), a => 'サービスURL: ' + a.href),
+            'リポジトリURL: ' + row.querySelector('.repo-link').href,
+          ].join('\n')).join('\n\n'));
+          assert(expected.includes('https://192.168.68.221:8019/'));
+          assert(expected.includes('https://github.com/besteffortnet/satto-yomiage'));
+          await page.evaluate(() => {
+            Object.defineProperty(navigator, 'clipboard', {configurable:true, value:{writeText: async value => { window.copiedList = value; }}});
+            window.scrollTo(0, document.body.scrollHeight);
+          });
+          for (const control of [...await page.locator('.theme-bar #group-chips button').all(), clipboardButton]) {
+            const box = await control.boundingBox();
+            assert(box && box.y >= 0 && box.y + box.height <= height && box.x >= 0 && box.x + box.width <= width);
+          }
+          await chip('study').click();
+          await clipboardButton.click();
+          assert.equal(await page.evaluate(() => window.copiedList), expected);
+          assert.match(await page.locator('#copy-all-status').textContent(), /28件/);
+          await chip('all').click();
 
           // カード: 先頭の一文、詳細トグル、メタ行（状態リンクと観測時刻）が揃っている。
           const toeic = page.locator('tbody tr.app-card').filter({hasText: 'TOEIC Study'});
@@ -54,7 +77,7 @@ const orderKey = 'webui.row-order.v2.library';
           assert.equal(await studio.count(), 1);
           assert.equal(await studio.locator('.service-link').getAttribute('href'), 'https://192.168.68.221:8024/');
           assert.equal(await studio.locator('.port-badge').innerText(), 'PORT 8024');
-          await search.fill('8024');
+          await openQuery('8024');
           assert.equal(await visibleCards(), 1);
           assert.equal(await studio.isVisible(), true);
           // 検索中もカードのリンクを普通に開ける。実サービスへの通信は発生させない。
@@ -80,46 +103,46 @@ const orderKey = 'webui.row-order.v2.library';
           }
 
           // 検索: 全角・大文字小文字を同一視し、複数語は AND で絞る。
-          await search.fill('ＰＯＲＴ 8015');
+          await openQuery('ＰＯＲＴ 8015');
           assert.equal(await visibleCards(), 1);
           assert.equal(await page.locator('tbody tr.app-card:not(.is-filtered-out) .service-link').textContent(), '音の本棚');
-          assert.equal(await status.textContent(), '24件中 1件を表示');
-          assert.equal(await page.locator('.app-group[data-group="library"] .group-count').textContent(), '1/7件');
+          assert.equal(await status.textContent(), '28件中 1件を表示');
+          assert.equal(await page.locator('.app-group[data-group="library"] .group-count').textContent(), '1/8件');
           assert.equal(await page.locator('.app-group[data-group="study"]').isVisible(), false);
           assert.equal(new URL(page.url()).searchParams.get('q'), 'ＰＯＲＴ 8015');
 
           // 閉じているグループにも該当を出し、解除すると元の開閉へ戻る。保存値は変えない。
-          await search.fill('hubterm');
+          await openQuery('hubterm 8004');
           assert.equal(await visibleCards(), 1);
           const layerB = page.locator('.app-group[data-group="layer-b"]');
           assert.equal(await layerB.evaluate(el => el.open), true);
           assert.equal(await storedGroup('layer-b'), null);
-          await page.locator('#search-clear').click();
-          assert.equal(await search.inputValue(), '');
+          await page.locator('#clear-query').click();
+          assert.equal(await page.locator('#app-search').count(), 0);
           assert.equal(await layerB.evaluate(el => el.open), false);
           assert.equal(await storedGroup('layer-b'), null);
-          assert.equal(await visibleCards(), 24);
+          assert.equal(await visibleCards(), 28);
           assert.equal(new URL(page.url()).searchParams.has('q'), false);
 
           // 該当なし: 説明と解除ボタンを出す。
-          await search.fill('存在しない語');
+          await openQuery('存在しない語');
           assert.equal(await visibleCards(), 0);
           assert.equal(await page.locator('#empty-state').isVisible(), true);
           await page.locator('#empty-reset').click();
           assert.equal(await page.locator('#empty-state').isVisible(), false);
-          assert.equal(await visibleCards(), 24);
+          assert.equal(await visibleCards(), 28);
 
           // グループチップ: 1つに絞り、もう一度押すと全件へ戻る。
           await chip('library').click();
-          assert.equal(await visibleCards(), 7);
+          assert.equal(await visibleCards(), 8);
           assert.equal(await chip('library').getAttribute('aria-pressed'), 'true');
           assert.equal(new URL(page.url()).searchParams.get('g'), 'library');
           assert.equal(await page.locator('.app-group[data-group="study"]').isVisible(), false);
           await chip('library').click();
-          assert.equal(await visibleCards(), 24);
+          assert.equal(await visibleCards(), 28);
 
           // 検索中は並べ替えを止め、検索解除後は従来どおり並べ替えられる。
-          await search.fill('shelf');
+          await openQuery('shelf');
           const handle = page.locator('tbody tr.app-card:not(.is-filtered-out) .row-handle').first();
           await handle.focus();
           const beforeOrder = await page.evaluate(key => localStorage.getItem(key), orderKey);
@@ -136,7 +159,7 @@ const orderKey = 'webui.row-order.v2.library';
           await page.mouse.up();
           assert.equal(await page.evaluate(key => localStorage.getItem(key), orderKey), beforeOrder);
           assert.equal(await page.locator('.drag-placeholder').count(), 0);
-          await search.fill('');
+          await openQuery('');
           const library = page.locator('tbody[data-order-group="library"] .service-link');
           const first = (await library.allTextContents())[0];
           await library.first().focus();
@@ -155,22 +178,13 @@ const orderKey = 'webui.row-order.v2.library';
           await page.locator('#detail-all').evaluate(el => el.click());
           assert.equal(await toeic.locator('.desc-text').isVisible(), false);
 
-          // `/` で検索欄へ移動し、Esc で入力を消す。
-          await page.locator('body').click({position: {x: 1, y: 1}});
-          await page.keyboard.press('/');
-          assert.equal(await search.evaluate(el => el === document.activeElement), true);
-          await page.keyboard.type('toeic');
-          assert.equal(await visibleCards(), 1);
-          await page.keyboard.press('Escape');
-          assert.equal(await search.inputValue(), '');
-
           // URL の検索語とグループから同じ表示を復元する。
           await page.goto(origin + '/webui-apps.html?q=comic&g=library');
-          assert.equal(await search.inputValue(), 'comic');
+          assert.equal(await page.locator('#clear-query').isVisible(), true);
           assert.equal(await visibleCards(), 1);
           assert.equal(await chip('library').getAttribute('aria-pressed'), 'true');
           await page.goto(origin + '/webui-apps.html?g=unknown');
-          assert.equal(await visibleCards(), 24);
+          assert.equal(await visibleCards(), 28);
 
           assert.deepEqual(errors, []);
           console.log(`PASS ${name} ${width}×${height} search, filters, details and keyboard`);
