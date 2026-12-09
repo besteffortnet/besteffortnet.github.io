@@ -44,7 +44,8 @@ class ObservationMappingTests(unittest.TestCase):
              'https://github.com/besteffortnet/home-network/blob/main/registry/ports.json',
              'https://github.com/besteffortnet/backup-status-web',
              'https://github.com/besteffortnet/agent-fleet-dashboard',
-             'https://github.com/besteffortnet/satto-yomiage'],
+             'https://github.com/besteffortnet/satto-yomiage',
+             'https://github.com/besteffortnet/comic-translator'],
         )
         parser = DirectoryParser()
         parser.feed(html)

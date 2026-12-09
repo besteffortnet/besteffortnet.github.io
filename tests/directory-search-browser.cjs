@@ -38,10 +38,10 @@ const orderKey = 'webui.row-order.v2.library';
 
           // 初期表示は全件。固定バーのボタンはモバイルでも表示される。
           assert.equal(await page.locator('#filter-bar').isVisible(), true);
-          assert.equal(await visibleCards(), 28);
-          assert.equal(await status.textContent(), '全28件を表示');
+          assert.equal(await visibleCards(), 29);
+          assert.equal(await status.textContent(), '全29件を表示');
           assert.equal(await chip('all').getAttribute('aria-pressed'), 'true');
-          assert.deepEqual(await page.locator('#group-chips .chip-count').allTextContents(), ['28', '3', '8', '12', '2', '3']);
+          assert.deepEqual(await page.locator('#group-chips .chip-count').allTextContents(), ['29', '3', '8', '13', '2', '3']);
 
           const clipboardButton = page.locator('.theme-bar #copy-all-links');
           assert.equal(await page.locator('input[type=search]').count(), 0);
@@ -73,7 +73,7 @@ const orderKey = 'webui.row-order.v2.library';
           await chip('study').click();
           await clipboardButton.click();
           assert.equal(await page.evaluate(() => window.copiedList), expected);
-          assert.match(await page.locator('#copy-all-status').textContent(), /28件/);
+          assert.match(await page.locator('#copy-all-status').textContent(), /29件/);
           await chip('all').click();
 
           // カード: 先頭の一文、詳細トグル、メタ行（状態リンクと観測時刻）が揃っている。
@@ -116,7 +116,7 @@ const orderKey = 'webui.row-order.v2.library';
           await openQuery('ＰＯＲＴ 8015');
           assert.equal(await visibleCards(), 1);
           assert.equal(await page.locator('tbody tr.app-card:not(.is-filtered-out) .service-link').textContent(), '音の本棚');
-          assert.equal(await status.textContent(), '28件中 1件を表示');
+          assert.equal(await status.textContent(), '29件中 1件を表示');
           assert.equal(await page.locator('.app-group[data-group="library"] .group-count').textContent(), '1/8件');
           assert.equal(await page.locator('.app-group[data-group="study"]').isVisible(), false);
           assert.equal(new URL(page.url()).searchParams.get('q'), 'ＰＯＲＴ 8015');
@@ -131,7 +131,7 @@ const orderKey = 'webui.row-order.v2.library';
           assert.equal(await page.locator('#app-search').count(), 0);
           assert.equal(await layerB.evaluate(el => el.open), false);
           assert.equal(await storedGroup('layer-b'), null);
-          assert.equal(await visibleCards(), 28);
+          assert.equal(await visibleCards(), 29);
           assert.equal(new URL(page.url()).searchParams.has('q'), false);
 
           // 該当なし: 説明と解除ボタンを出す。
@@ -140,7 +140,7 @@ const orderKey = 'webui.row-order.v2.library';
           assert.equal(await page.locator('#empty-state').isVisible(), true);
           await page.locator('#empty-reset').click();
           assert.equal(await page.locator('#empty-state').isVisible(), false);
-          assert.equal(await visibleCards(), 28);
+          assert.equal(await visibleCards(), 29);
 
           // グループチップ: 1つに絞り、もう一度押すと全件へ戻る。
           await chip('library').click();
@@ -149,7 +149,7 @@ const orderKey = 'webui.row-order.v2.library';
           assert.equal(new URL(page.url()).searchParams.get('g'), 'library');
           assert.equal(await page.locator('.app-group[data-group="study"]').isVisible(), false);
           await chip('library').click();
-          assert.equal(await visibleCards(), 28);
+          assert.equal(await visibleCards(), 29);
 
           // 検索中は並べ替えを止め、検索解除後は従来どおり並べ替えられる。
           await openQuery('shelf');
@@ -194,7 +194,7 @@ const orderKey = 'webui.row-order.v2.library';
           assert.equal(await visibleCards(), 1);
           assert.equal(await chip('library').getAttribute('aria-pressed'), 'true');
           await page.goto(origin + '/webui-apps.html?g=unknown');
-          assert.equal(await visibleCards(), 28);
+          assert.equal(await visibleCards(), 29);
 
           assert.deepEqual(errors, []);
           console.log(`PASS ${name} ${width}×${height} search, filters, details and keyboard`);
