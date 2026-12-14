@@ -68,7 +68,7 @@ function contrast(rgb1, rgb2) {
           assert.equal(await music.locator('.port-badge').innerText(), 'PORT 8021');
           assert.equal(await music.locator('.status-link').getAttribute('href'), 'https://192.168.68.221:8013/service-status.html?app=music-shelf');
           assert.equal(await music.locator('[data-observation-id="music-shelf"]').count(), 1);
-          const irodori = page.locator('tbody[data-order-group="other"] .app-card').filter({hasText: 'Irodori プレイグラウンド'});
+          const irodori = page.locator('tbody[data-order-group="other"] .app-card').filter({hasText: 'TTSプレイグラウンド'});
           assert.equal(await irodori.count(), 1);
           assert.equal(await irodori.locator('.service-link').getAttribute('href'), 'https://192.168.68.221:8023/');
           assert.equal(await irodori.locator('.port-badge').innerText(), 'PORT 8023');
