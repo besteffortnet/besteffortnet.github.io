@@ -35,7 +35,7 @@ class ObservationMappingTests(unittest.TestCase):
         html = (ROOT / 'webui-apps.html').read_text(encoding='utf-8')
         result = audit_directory(html)
         self.assertEqual(result['errors'], [])
-        self.assertEqual(result['linked_observations'], 22)
+        self.assertEqual(result['linked_observations'], 21)
         self.assertCountEqual(
             [card['repository'] for card in result['cards_without_observation']],
             ['https://github.com/besteffortnet/lan-direct-transfer',

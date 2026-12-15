@@ -34,7 +34,7 @@ const legacyKey = 'webui.row-order.v2.other';
           const links = group => group.locator('.service-link');
           const title = group => group.locator('summary');
           const names = group => links(group).allTextContents();
-          assert.deepEqual(await names(groupB), ['Fireworks', 'hubterm']);
+          assert.deepEqual(await names(groupB), ['hubterm']);
           assert.deepEqual(await names(groupC), ['AllTimeBest Navigator', 'Narrative Tsuzuri', 'uekiakio.com']);
           assert.equal(await links(groupB).first().isVisible(), false);
           assert.equal(await links(groupC).first().isVisible(), false);
@@ -53,7 +53,7 @@ const legacyKey = 'webui.row-order.v2.other';
           assert.equal(await links(groupB).first().evaluate(link => link === document.activeElement), true);
           await title(groupC).press('Space');
           assert.equal(await links(groupC).first().isVisible(), true);
-          assert.deepEqual(await names(groupB), ['hubterm', 'Fireworks']);
+          assert.deepEqual(await names(groupB), ['hubterm']);
           assert.deepEqual(await names(groupC), ['uekiakio.com', 'Narrative Tsuzuri', 'AllTimeBest Navigator']);
           assert.equal(await other.locator('.spacer-slot').count(), 1);
           assert.equal(await groupB.locator('.spacer-slot').count(), 0);
@@ -65,9 +65,9 @@ const legacyKey = 'webui.row-order.v2.other';
           }
 
           await links(groupB).first().press('Alt+ArrowDown');
-          assert.deepEqual(await names(groupB), ['Fireworks', 'hubterm']);
+          assert.deepEqual(await names(groupB), ['hubterm']);
           await links(groupB).last().press('Alt+ArrowDown');
-          assert.deepEqual(await names(groupB), ['Fireworks', 'hubterm']);
+          assert.deepEqual(await names(groupB), ['hubterm']);
           if (width === 1440) {
             const first = links(groupB).first();
             await first.scrollIntoViewIfNeeded();
@@ -77,7 +77,7 @@ const legacyKey = 'webui.row-order.v2.other';
             await page.mouse.down();
             await page.mouse.move(target.x + target.width / 2, target.y + target.height / 2, {steps: 10});
             await page.mouse.up();
-            assert.deepEqual((await names(groupB)).sort(), ['Fireworks', 'hubterm']);
+            assert.deepEqual((await names(groupB)).sort(), ['hubterm']);
             assert.equal(await page.locator('.drag-placeholder').count(), 0);
           }
 
@@ -96,7 +96,7 @@ const legacyKey = 'webui.row-order.v2.other';
           if (width <= 720) await page.locator('#more-toggle').tap();
           await page.locator('#reset-order').click();
           assert.equal(await other.locator('.spacer-slot').count(), 0);
-          assert.deepEqual(await names(groupB), ['Fireworks', 'hubterm']);
+          assert.deepEqual(await names(groupB), ['hubterm']);
           assert.deepEqual(await names(groupC), ['AllTimeBest Navigator', 'Narrative Tsuzuri', 'uekiakio.com']);
           assert.deepEqual(await page.evaluate(key => JSON.parse(localStorage.getItem(key)), legacyKey), legacy);
           assert.deepEqual(errors, []);
