@@ -45,7 +45,7 @@ class VrServiceScopeTests(unittest.TestCase):
         self.assertEqual(row["observation_ids"], ["vr"])
         ids = [item for r in parser.rows for item in r["observation_ids"]]
         self.assertEqual(len(ids), 21)
-        self.assertEqual(len(set(ids)), 22)
+        self.assertEqual(len(set(ids)), 21)
         self.assertIn("music-shelf", ids)
 
 
