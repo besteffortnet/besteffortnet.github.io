@@ -41,7 +41,7 @@ class ObservationMappingTests(unittest.TestCase):
             ['https://github.com/besteffortnet/lan-direct-transfer',
              'https://github.com/besteffortnet/irodori-playground',
              'https://github.com/besteffortnet/irodori-playground/blob/main/static/book.html',
-             'https://github.com/besteffortnet/home-network/blob/main/registry/ports.json',
+             'https://github.com/besteffortnet/video-editor-221',
              'https://github.com/besteffortnet/backup-status-web',
              'https://github.com/besteffortnet/agent-fleet-dashboard',
              'https://github.com/besteffortnet/satto-yomiage',

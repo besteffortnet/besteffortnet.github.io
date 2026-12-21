@@ -2,6 +2,18 @@
   "schema": 1,
   "versions": [
     {
+      "version": "2026.12.21.1",
+      "ref": "webui-apps-v2026.12.21.1",
+      "timestamp": "2026-12-21T15:22:40+09:00",
+      "actor": "Codex",
+      "summary": "Video Studio 221 のソース欄を非公開GitHubリポジトリへ更新。サービスURLとポートは変更なし。",
+      "files": [
+        "webui-apps.html",
+        "webui-release-history.json",
+        "tests/test_observation_mapping.py"
+      ]
+    },
+    {
       "version": "2026.11.16.2",
       "ref": "webui-apps-v2026.11.16.2",
       "timestamp": "2026-11-16T13:47:50+09:00",
