@@ -2,6 +2,19 @@
   "schema": 1,
   "versions": [
     {
+      "version": "2026.12.23.1",
+      "ref": "webui-apps-v2026.12.23.1",
+      "timestamp": "2026-12-23T00:28:17+09:00",
+      "actor": "Claude",
+      "candidate": true,
+      "summary": "サービスとGitHubのURLをコピーするアイコンを、「詳細」の中から「状態を見る」の隣へ移す。詳細を開かなくても押せる。状態リンクが無いカードではアプリ名の下に置く。",
+      "files": [
+        "webui-apps.html",
+        "webui-release-history.json",
+        "tests/directory-search-browser.cjs"
+      ]
+    },
+    {
       "version": "2026.12.22.3",
       "ref": "webui-apps-v2026.12.22.3",
       "timestamp": "2026-12-22T14:00:00+09:00",

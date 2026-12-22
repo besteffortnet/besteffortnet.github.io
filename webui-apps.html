@@ -554,6 +554,11 @@
        JS が使えないときは compact-card が付かず、従来どおりすべて見える。 */
     tbody tr.compact-card { row-gap: 4px; padding-bottom: 6px; }
     tbody tr.compact-card td:nth-child(2) { position: relative; min-height: 28px; padding-right: 36px; }
+    /* ☆用の右余白まで使い、2列表示の狭いカードでもコピーを状態リンクの右隣に並べる。 */
+    tbody tr.compact-card .card-meta { margin-right: -36px; max-width: none; }
+    .status-copy { display: inline-flex; align-items: center; gap: 6px; min-width: 0; max-width: 100%; }
+    tbody tr.app-card .status-copy .status-link { flex: 0 1 auto; }
+    tbody tr.compact-card .copy-app-links { position: relative; z-index: 1; }
     tbody tr.compact-card .favorite-toggle { position: absolute; top: -9px; right: -10px; }
     tbody tr.compact-card td:last-child { padding-top: 0; }
     tbody tr.compact-card .desc-toggle-row { min-height: 0; }
@@ -953,7 +958,7 @@
           <p>観測時刻の取得にはLAN接続と証明書の信頼が必要です。</p>
         </div>
       </details>
-    <a class="version-link" href="webui-releases.html" aria-label="バージョン履歴と復元方法を開く">v2026.12.22.3</a>
+    <a class="version-link" href="webui-releases.html" aria-label="バージョン履歴と復元方法を開く">v2026.12.23.1</a>
     <button type="button" id="theme-toggle" class="theme-toggle" aria-label="ダークモードに切り替え" title="ダークモードに切り替え">
           <svg class="icon-sun" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
             <circle cx="12" cy="12" r="4"></circle>
@@ -1421,7 +1426,7 @@
         <li><a href="https://192.168.68.221:8013/scoreboard.html" rel="noopener">標準化の進捗</a></li>
         <li><a href="https://192.168.68.221:8013/service-status.html" rel="noopener">全体の稼働状況</a></li>
       </ul>
-      <p>最終更新: 2026-12-22</p>
+      <p>最終更新: 2026-12-23</p>
     </footer>
   </main>
   <script>
@@ -1487,7 +1492,7 @@
     });
   </script>
 <script src="row-order.js?v=21"></script>
-<script src="observation-times.js?v=2026.12.22.3"></script>
+<script src="observation-times.js?v=2026.12.23.1"></script>
 <script>
 /* 一覧の検索・絞り込み・概要の先出し。
    既存の並べ替え（row-order.js）と観測時刻（observation-times.js）の DOM 契約は変えず、
@@ -1581,7 +1586,22 @@
         status.textContent = name + 'のURLをコピーできませんでした。';
       }
     });
-    repo.after(controls);
+    // 「詳細」を開かなくても押せるよう、状態リンクの隣（状態リンクが無いカードはアプリ名の下）に置く。
+    const appCell = row.cells[1];
+    const links = appCell.querySelectorAll('.card-meta .status-link');
+    if (links.length) {
+      // 1組にまとめ、狭い幅でもコピーだけが次の行へ落ちないようにする。
+      const last = links[links.length - 1], pair = document.createElement('span');
+      pair.className = 'status-copy';
+      last.replaceWith(pair);
+      pair.append(last, button);
+      pair.after(controls); // 残りはエラー表示
+    } else {
+      const meta = document.createElement('span');
+      meta.className = 'card-meta';
+      meta.append(controls);
+      appCell.append(meta);
+    }
   }
 
   function enhanceCard(row, label) {
