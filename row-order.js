@@ -568,6 +568,7 @@
       if (!drag || drag.settling) return;
       const d = drag;
       if (!d.active) { drag = null; return; }
+      if (!cancelled) follow(); // 素早く離したときも、最後の位置まで反映する。
       d.settling = true;
       cancelAnimationFrame(d.frame);
       suppressClick = true;
@@ -633,7 +634,11 @@
       if (blocked()) { drag = null; suppressClick = true; return; }
       start();
     });
-    window.addEventListener('pointerup', e => { if (drag && e.pointerId === drag.id) finish(false); });
+    window.addEventListener('pointerup', e => {
+      if (!drag || e.pointerId !== drag.id) return;
+      if (!drag.settling) drag.y = e.clientY;
+      finish(false);
+    });
     window.addEventListener('pointercancel', e => { if (drag && e.pointerId === drag.id) finish(true); });
     window.addEventListener('blur', () => finish(true));
     document.addEventListener('keydown', e => { if (e.key === 'Escape' && drag && drag.active) { e.preventDefault(); finish(true); } });
