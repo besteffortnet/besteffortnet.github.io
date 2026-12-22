@@ -783,6 +783,10 @@
       #group-chips .chip-count { font-size: .7rem; }
       .header-utilities .icon-control { width: 30px; }
     }
+    /* 見出しと分類を1段に収めるため、幅が足りない範囲だけ長い分類名を2行にする。 */
+    @media (max-width: 720px), (min-width: 1001px) and (max-width: 1060px) {
+      #group-chips .chip-label { width: min-content; white-space: normal; word-break: keep-all; line-height: 1.15; }
+    }
     /* ドラッグ着地先のプレースホルダー */
     tbody tr.drag-placeholder {
       display: block;
@@ -852,12 +856,12 @@
         </summary>
         <div class="help-content">
           <p>アイコンは左から、共通化・観測時刻・隙間追加・初期順・使い方です。</p>
-          <p>各グループ内で、ドラッグまたは Alt＋↑／↓ で並べ替えます。順序はこのブラウザに保存されます。隙間は「その他」に追加されます。</p>
+          <p>各グループ内で、ドラッグまたは Alt＋↑／↓ で並べ替えます。順序はこのブラウザに保存されます。隙間は「ツールアプリ」に追加されます。</p>
           <p>ポートはリンク先の接続ポートです。HTTPS 443はURLの標準ポートで、サービス内部のポートとは限りません。</p>
           <p>観測時刻の取得にはLAN接続と証明書の信頼が必要です。</p>
         </div>
       </details>
-    <a class="version-link" href="webui-releases.html" aria-label="バージョン履歴と復元方法を開く">v2026.12.21.1</a>
+    <a class="version-link" href="webui-releases.html" aria-label="バージョン履歴と復元方法を開く">v2026.12.22.1</a>
     <button type="button" id="theme-toggle" class="theme-toggle" aria-label="ダークモードに切り替え" title="ダークモードに切り替え">
           <svg class="icon-sun" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
             <circle cx="12" cy="12" r="4"></circle>
@@ -1068,8 +1072,8 @@
       </tbody></table></div>
     </details>
     <details class="app-group panel" data-group="other" open>
-      <summary>その他 <span class="group-count">13件</span></summary>
-      <div class="table-wrap"><table aria-label="その他"><thead><tr><th>#</th><th>アプリ（サービス）</th><th>GitHubリポジトリ</th><th>概要</th></tr></thead><tbody data-order-group="other" data-order-storage="other-a" data-order-from="other">
+      <summary>ツールアプリ <span class="group-count">17件</span></summary>
+      <div class="table-wrap"><table aria-label="ツールアプリ"><thead><tr><th>#</th><th>アプリ（サービス）</th><th>GitHubリポジトリ</th><th>概要</th></tr></thead><tbody data-order-group="other" data-order-storage="other-a" data-order-from="other">
             <tr class="app-card" id="satto-yomiage-entry">
               <td>27</td>
               <td><a class="service-link" href="https://192.168.68.221:8027/" rel="noopener">さっと読み上げ</a><span class="port-badge" aria-label="ポート番号 8027" title="接続先の指定ポート">PORT 8027</span></td>
@@ -1224,12 +1228,6 @@
               <td><a class="repo-link" href="https://github.com/besteffortnet/agent-fleet-dashboard" rel="noopener">besteffortnet/agent-fleet-dashboard</a> <span class="note">Private</span></td>
               <td><div class="desc-toggle-row"><span class="desc-title">概要</span><label class="switch" title="概要の表示切替"><input type="checkbox" class="desc-switch" aria-label="AIエージェント稼働状況の概要の表示切替"><span class="slider"></span></label></div><div class="desc-text" hidden>4端末のChatGPT/Codex・Claude・agyについて、ログイン・稼働・エージェント間やツールの利用可否・自動アップデートの状況を一覧する読取専用画面。<span class="note">221:8026・HTTPS・自宅LANから利用。</span></div></td>
             </tr>
-      </tbody></table></div>
-    </details>
-
-    <details class="app-group panel" data-group="layer-b">
-      <summary>B層 <span class="group-count">1件</span></summary>
-      <div class="table-wrap"><table aria-label="B層"><thead><tr><th>#</th><th>アプリ（サービス）</th><th>GitHubリポジトリ</th><th>概要</th></tr></thead><tbody data-order-group="layer-b" data-order-from="other">
             <tr class="app-card">
               <td>8</td>
               <td><a class="service-link" href="https://192.168.68.221:8004">hubterm</a><span class="port-badge" aria-label="ポート番号 8004" title="接続先の指定ポート">PORT 8004</span> <a class="status-link" aria-label="hubtermの状態を見る" href="https://192.168.68.221:8013/service-status.html?app=hubterm">状態を見る</a> <span class="note" data-observation-id="hubterm">観測時刻：未確認（遷移先で確認）</span></td>
@@ -1250,8 +1248,8 @@
       </tbody></table></div>
     </details>
     <details class="app-group panel" data-group="layer-c">
-      <summary>C層 <span class="group-count">3件</span></summary>
-      <div class="table-wrap"><table aria-label="C層"><thead><tr><th>#</th><th>アプリ（サービス）</th><th>GitHubリポジトリ</th><th>概要</th></tr></thead><tbody data-order-group="layer-c" data-order-from="other">
+      <summary>外部サイト <span class="group-count">3件</span></summary>
+      <div class="table-wrap"><table aria-label="外部サイト"><thead><tr><th>#</th><th>アプリ（サービス）</th><th>GitHubリポジトリ</th><th>概要</th></tr></thead><tbody data-order-group="layer-c" data-order-from="other">
             <tr class="app-card">
               <td>5</td>
               <td><a class="service-link" href="https://script.google.com/a/macros/focus88.co.jp/s/AKfycbwD_l9IRLfisTixvVOn1BGxIGm7pTXxiOy3R3Zl3_e9y9P6Whm-gu9uHNbVAoB8aCIa/exec">AllTimeBest Navigator</a><span class="port-badge port-badge-standard" aria-label="接続先 URL の HTTPS 標準ポート 443。サービス内部のポートは不明" title="URLの標準ポート。サービス内部のポートは不明">HTTPS 443</span> <a class="status-link" aria-label="AllTimeBest Navigatorの状態を見る" href="https://192.168.68.221:8013/service-status.html?app=alltimebest">状態を見る</a> <span class="note" data-observation-id="alltimebest">観測時刻：未確認（遷移先で確認）</span></td>
@@ -1535,7 +1533,12 @@
     button.dataset.group = id;
     button.setAttribute('aria-pressed', 'false');
     const name = document.createElement('span');
-    name.textContent = label;
+    name.className = 'chip-label';
+    // 狭い幅では「ツール／アプリ」「外部／サイト」の位置で折り返せるようにする。
+    label.split(/(?=アプリ|サイト)/).forEach((part, index) => {
+      if (index) name.append(document.createElement('wbr'));
+      name.append(part);
+    });
     const count = document.createElement('span');
     count.className = 'chip-count';
     button.append(name, count);

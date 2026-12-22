@@ -2,6 +2,19 @@
   "schema": 1,
   "versions": [
     {
+      "version": "2026.12.22.1",
+      "ref": "webui-apps-v2026.12.22.1",
+      "timestamp": "2026-12-22T11:37:28+09:00",
+      "actor": "Claude",
+      "summary": "分類を整理。「その他」を「ツールアプリ」に変え、B層のhubtermを統合する。「C層」は「外部サイト」に変える。件数の表示を実際の行数に合わせ、保存済みの並び順は引き継ぐ。幅が足りない画面では、上部の長い分類名を2行で表示する。",
+      "files": [
+        "webui-apps.html",
+        "webui-release-history.json",
+        "tests/directory-search-browser.cjs",
+        "tests/layer-groups-browser.cjs"
+      ]
+    },
+    {
       "version": "2026.12.21.1",
       "ref": "webui-apps-v2026.12.21.1",
       "timestamp": "2026-12-21T15:22:40+09:00",

@@ -41,7 +41,8 @@ const orderKey = 'webui.row-order.v2.library';
           assert.equal(await visibleCards(), 31);
           assert.equal(await status.textContent(), '全31件を表示');
           assert.equal(await chip('all').getAttribute('aria-pressed'), 'true');
-          assert.deepEqual(await page.locator('#group-chips .chip-count').allTextContents(), ['31', '3', '8', '16', '1', '3']);
+          assert.deepEqual(await page.locator('#group-chips .chip-label').allTextContents(), ['すべて', '教材', '本棚', 'ツールアプリ', '外部サイト']);
+          assert.deepEqual(await page.locator('#group-chips .chip-count').allTextContents(), ['31', '3', '8', '17', '3']);
 
           const clipboardButton = page.locator('.theme-bar #copy-all-links');
           assert.equal(await page.locator('input[type=search]').count(), 0);
@@ -122,15 +123,15 @@ const orderKey = 'webui.row-order.v2.library';
           assert.equal(new URL(page.url()).searchParams.get('q'), 'ＰＯＲＴ 8015');
 
           // 閉じているグループにも該当を出し、解除すると元の開閉へ戻る。保存値は変えない。
-          await openQuery('hubterm 8004');
+          await openQuery('uekiakio.com');
           assert.equal(await visibleCards(), 1);
-          const layerB = page.locator('.app-group[data-group="layer-b"]');
-          assert.equal(await layerB.evaluate(el => el.open), true);
-          assert.equal(await storedGroup('layer-b'), null);
+          const external = page.locator('.app-group[data-group="layer-c"]');
+          assert.equal(await external.evaluate(el => el.open), true);
+          assert.equal(await storedGroup('layer-c'), null);
           await page.locator('#clear-query').click();
           assert.equal(await page.locator('#app-search').count(), 0);
-          assert.equal(await layerB.evaluate(el => el.open), false);
-          assert.equal(await storedGroup('layer-b'), null);
+          assert.equal(await external.evaluate(el => el.open), false);
+          assert.equal(await storedGroup('layer-c'), null);
           assert.equal(await visibleCards(), 31);
           assert.equal(new URL(page.url()).searchParams.has('q'), false);
 
