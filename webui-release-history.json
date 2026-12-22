@@ -2,6 +2,20 @@
   "schema": 1,
   "versions": [
     {
+      "version": "2026.12.22.2",
+      "ref": "webui-apps-v2026.12.22.2",
+      "timestamp": "2026-12-22T12:02:17+09:00",
+      "actor": "Claude",
+      "candidate": true,
+      "summary": "大項目を並べ替えるつまみを、見出しの右端から左端へ移す。開閉の状態や画面の幅にかかわらず、常に左端に表示する。",
+      "files": [
+        "webui-apps.html",
+        "row-order.js",
+        "webui-release-history.json",
+        "tests/group-order-browser.cjs"
+      ]
+    },
+    {
       "version": "2026.12.22.1",
       "ref": "webui-apps-v2026.12.22.1",
       "timestamp": "2026-12-22T11:37:28+09:00",

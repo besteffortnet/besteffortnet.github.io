@@ -315,7 +315,9 @@
       flex: none;
       width: 44px;
       height: 44px;
-      margin: -8px 0 -10px auto;
+      /* 開閉の印より前、常に見出しの左端に置く。点の位置を下のカードの左端にそろえる。 */
+      order: -1;
+      margin: -8px -10px -10px -12px;
       color: var(--muted);
       border-radius: 8px;
       cursor: grab;
@@ -901,12 +903,12 @@
         </summary>
         <div class="help-content">
           <p>アイコンは左から、共通化・観測時刻・隙間追加・初期順・使い方です。</p>
-          <p>アプリは各グループ内で、大項目（教材・本棚など）は見出し右端のつまみで、ドラッグして並べ替えます。どちらも選んで Alt＋↑／↓ でも動かせます。順序はこのブラウザに保存されます。隙間は「ツールアプリ」に追加されます。</p>
+          <p>アプリは各グループ内で、大項目（教材・本棚など）は見出し左端のつまみで、ドラッグして並べ替えます。どちらも選んで Alt＋↑／↓ でも動かせます。順序はこのブラウザに保存されます。隙間は「ツールアプリ」に追加されます。</p>
           <p>ポートはリンク先の接続ポートです。HTTPS 443はURLの標準ポートで、サービス内部のポートとは限りません。</p>
           <p>観測時刻の取得にはLAN接続と証明書の信頼が必要です。</p>
         </div>
       </details>
-    <a class="version-link" href="webui-releases.html" aria-label="バージョン履歴と復元方法を開く">v2026.12.22.1</a>
+    <a class="version-link" href="webui-releases.html" aria-label="バージョン履歴と復元方法を開く">v2026.12.22.2</a>
     <button type="button" id="theme-toggle" class="theme-toggle" aria-label="ダークモードに切り替え" title="ダークモードに切り替え">
           <svg class="icon-sun" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
             <circle cx="12" cy="12" r="4"></circle>
@@ -1425,7 +1427,7 @@
       });
     });
   </script>
-<script src="row-order.js?v=19"></script>
+<script src="row-order.js?v=20"></script>
 <script src="observation-times.js?v=2026.11.04.10"></script>
 <script>
 /* 一覧の検索・絞り込み・概要の先出し。
