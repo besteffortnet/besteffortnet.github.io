@@ -66,7 +66,12 @@ const shots = process.env.SCREENSHOT_DIR;
           const target = await heading(onto).evaluate(el => { const group = el.parentElement; return group.offsetTop - document.querySelector('.group-placeholder').offsetTop; });
           const finalY = y + target;
           for (let i = 1; i <= 8; i++) { await send('move', y + (finalY - y) * i / 8); await page.waitForTimeout(20); }
-          await page.waitForTimeout(80);
+          // 離す前に、ほかの見出しが場所を空けている。
+          await page.waitForFunction(({onto, sign}) => {
+            const items = [...document.querySelectorAll('.app-group:not(.group-dragging), .group-placeholder')];
+            const at = items.findIndex(item => item.classList.contains('group-placeholder'));
+            return items[at - sign]?.dataset.group === onto;
+          }, {onto, sign}, {timeout: 5000});
           if (cancel) await page.keyboard.press('Escape');
           await send('up', finalY);
           await settled();
