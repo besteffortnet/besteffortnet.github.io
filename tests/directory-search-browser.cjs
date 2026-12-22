@@ -82,6 +82,12 @@ const orderKey = 'webui.row-order.v2.library';
           assert.equal(await toeic.locator('.status-link').isVisible(), true);
           assert.equal(await toeic.locator('.port-badge').isVisible(), false);
           assert.equal(await toeic.locator('.repo-link').isVisible(), false);
+          // コピーは詳細を閉じたまま押せる。状態リンクと同じ行の右隣に置く。
+          assert.equal(await toeic.locator('.status-link + .copy-app-links').isVisible(), true);
+          const [statusBox, copyBox] = await Promise.all(['.status-link', '.copy-app-links'].map(s => toeic.locator(s).boundingBox()));
+          assert.ok(copyBox.x >= statusBox.x + statusBox.width && copyBox.y < statusBox.y + statusBox.height, 'コピーは状態リンクの右隣');
+          assert.equal(await page.locator('tr.app-card td:nth-child(3) .copy-app-links').count(), 0);
+          assert.equal(await page.locator('tr.app-card .card-meta .copy-app-links').count(), await page.locator('tr.app-card').count());
           assert.equal(await toeic.locator('.desc-title').textContent(), '詳細');
           assert.equal(await toeic.locator('.card-meta .status-link').count(), 1);
           assert.equal(await toeic.locator('.card-meta [data-observation-id="toeic"]').count(), 1);
