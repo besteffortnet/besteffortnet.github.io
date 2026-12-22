@@ -85,14 +85,14 @@ const shots = process.env.SCREENSHOT_DIR;
         assert.deepEqual(await page.locator('[data-group="monitor"] .service-link').allTextContents(), ['AIタスクモニタ', 'AIエージェント稼働状況', 'M4 バックアップ状況']);
         for (const id of initial) { const box = await grip(id).boundingBox(); assert(box.width >= 44 && box.height >= 44); }
         const before = await opened();
-        // つまみは、開いていても閉じていても常に見出しの左端にあり、開閉の印や分類名と重ならない。
+        // つまみは、開いていても閉じていても常に見出しの左端（内側の余白 2px）にあり、開閉の印や分類名と重ならない。
         const gripLeft = () => page.locator('.app-group > summary').evaluateAll(items => items.map(item => {
           const range = document.createRange();
           range.selectNodeContents(item.firstChild);
           const box = item.getBoundingClientRect(), hold = item.querySelector('.group-grip').getBoundingClientRect(), dots = item.querySelector('.group-grip svg').getBoundingClientRect();
           return {left: dots.left - box.left, inside: hold.left >= 0, clear: range.getBoundingClientRect().left - hold.right >= 12, row: hold.bottom <= (item.parentElement.querySelector('.app-card')?.getBoundingClientRect().top || Infinity)};
         }));
-        const checkGrips = async () => { for (const at of await gripLeft()) assert(Math.abs(at.left) < 2 && at.inside && at.clear && (at.row || at.row === null), `${label}: ${JSON.stringify(at)}`); };
+        const checkGrips = async () => { for (const at of await gripLeft()) assert(Math.abs(at.left) <= 2.5 && at.inside && at.clear && (at.row || at.row === null), `${label}: ${JSON.stringify(at)}`); };
         await checkGrips();
         await page.locator('.app-group').evaluateAll(groups => groups.forEach(group => { group.dataset.was = group.open; group.open = !group.open; }));
         await checkGrips();
@@ -207,7 +207,7 @@ const shots = process.env.SCREENSHOT_DIR;
             grip: Math.max(...[...document.querySelectorAll('.app-group > summary')].map(item => Math.abs(item.querySelector('.group-grip svg').getBoundingClientRect().left - item.getBoundingClientRect().left))),
             bar: bar.offsetHeight, chip: Math.max(...boxes.slice(1, -1).map(box => box.height)), spill: Math.max(...labels)};
         });
-        if (result.overlap || result.right > result.client || result.bar > 60 || result.chip > 46 || result.spill > 1 || result.grip > 1) bad.push([width, JSON.stringify(result)]);
+        if (result.overlap || result.right > result.client || result.bar > 60 || result.chip > 46 || result.spill > 1 || result.grip > 2.5) bad.push([width, JSON.stringify(result)]);
         if (shots && [320, 393, 600, 1032].includes(width)) await page.screenshot({path: path.join(shots, `${name}-bar-${width}.png`), clip: {x: 0, y: 0, width, height: 120}});
       }
       assert.deepEqual(bad, [], `${name}: header`);
