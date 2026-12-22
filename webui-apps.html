@@ -221,7 +221,8 @@
     .filter-bar[hidden] { display: none; }
     .header-utilities { display: flex; align-items: center; gap: 4px; }
     .header-utilities [hidden], #group-chips:empty { display: none; }
-    #group-chips { flex-wrap: nowrap; }
+    #group-chips { flex-wrap: nowrap; align-items: center; }
+    #group-chips li { display: flex; }
     #group-chips .chip { white-space: nowrap; }
     .theme-bar h1, .header-utilities { flex: none; }
     .theme-bar .header-utilities { margin-inline-start: auto; }
@@ -307,6 +308,45 @@
     .app-group[open] > summary::before { transform: rotate(45deg); margin-bottom: 4px; }
     .app-group > summary:hover::before { border-color: var(--accent); }
     .app-group > summary:focus-visible { outline: 3px solid var(--outline); outline-offset: 2px; border-radius: 6px; }
+    .group-grip {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex: none;
+      width: 44px;
+      height: 44px;
+      margin: -8px 0 -10px auto;
+      color: var(--muted);
+      border-radius: 8px;
+      cursor: grab;
+      touch-action: none;
+      -webkit-touch-callout: none;
+      -webkit-user-select: none;
+    }
+    .group-grip svg { width: 20px; height: 20px; pointer-events: none; }
+    .app-group > summary:hover .group-grip { color: var(--accent); }
+    /* 大項目の移動中は見出しだけを並べ、離れた位置へも短い距離で運べるようにする。 */
+    .group-ordering { overflow-anchor: none; }
+    .group-ordering main { min-height: 200vh; }
+    .group-ordering .app-group { margin-bottom: 10px; }
+    .group-ordering .app-group > .table-wrap { display: none; }
+    .group-ordering .app-group > summary { margin-bottom: 0; }
+    .group-ordering footer { visibility: hidden; }
+    .group-placeholder { box-sizing: border-box; margin-bottom: 10px; border: 2px dashed var(--accent); border-radius: 10px; background: var(--accent-soft); }
+    .app-group.group-dragging {
+      position: fixed;
+      z-index: 40;
+      margin: 0;
+      padding-inline: 10px;
+      box-sizing: border-box;
+      background: var(--paper);
+      border-radius: 10px;
+      outline: 2px solid var(--accent);
+      box-shadow: 0 16px 36px rgba(0, 0, 0, .28);
+      pointer-events: none;
+      will-change: transform;
+    }
+    .app-group.group-dragging > summary { border-bottom-color: transparent; }
     .group-count {
       margin-left: 0;
       padding: 0 9px;
@@ -736,7 +776,7 @@
       .chip, .service-link, .app-group > summary::before, tbody tr.app-card { transition: none; }
     }
 
-    @media (max-width: 1200px) {
+    @media (max-width: 1280px) {
       .theme-bar { gap: 4px; }
       #group-chips { gap: 3px; }
       #group-chips .chip { padding-inline: 6px; gap: 2px; }
@@ -762,6 +802,11 @@
       .theme-bar.compact-menu-ready[data-menu-open="true"] .toolbar-actions { display: flex; }
       .theme-bar.compact-menu-ready .help-content { right: 0; max-width: 100%; }
     }
+    /* 見出しと分類を1段に収めるため、幅が足りない範囲だけ長い分類名を2行にする。 */
+    @media (max-width: 780px), (min-width: 1001px) and (max-width: 1120px) {
+      #group-chips .chip { padding-inline: 3px; }
+      #group-chips .chip-label { width: min-content; white-space: normal; word-break: keep-all; line-height: 1.15; }
+    }
     @media (max-width: 660px) {
       .theme-bar { padding-inline: max(4px, env(safe-area-inset-left)) max(4px, env(safe-area-inset-right)); gap: 3px; }
       .theme-bar h1 { font-size: 0; }
@@ -769,6 +814,10 @@
       #group-chips { gap: 2px; }
       #group-chips .chip { padding-inline: 2px; gap: 1px; font-size: .8rem; min-height: 44px; }
       .header-utilities { gap: 2px; }
+    }
+    @media (max-width: 520px) {
+      #group-chips .chip { flex-direction: column; justify-content: center; gap: 0; padding-block: 1px; border-radius: 10px; }
+      #group-chips .chip-label, #group-chips .chip-count { line-height: 1.1; }
     }
     @media (max-width: 470px) {
       .header-utilities { flex-direction: column; gap: 1px; }
@@ -852,12 +901,12 @@
         </summary>
         <div class="help-content">
           <p>アイコンは左から、共通化・観測時刻・隙間追加・初期順・使い方です。</p>
-          <p>各グループ内で、ドラッグまたは Alt＋↑／↓ で並べ替えます。順序はこのブラウザに保存されます。隙間は「その他」に追加されます。</p>
+          <p>アプリは各グループ内で、大項目（教材・本棚など）は見出し右端のつまみで、ドラッグして並べ替えます。どちらも選んで Alt＋↑／↓ でも動かせます。順序はこのブラウザに保存されます。隙間は「ツールアプリ」に追加されます。</p>
           <p>ポートはリンク先の接続ポートです。HTTPS 443はURLの標準ポートで、サービス内部のポートとは限りません。</p>
           <p>観測時刻の取得にはLAN接続と証明書の信頼が必要です。</p>
         </div>
       </details>
-    <a class="version-link" href="webui-releases.html" aria-label="バージョン履歴と復元方法を開く">v2026.12.21.1</a>
+    <a class="version-link" href="webui-releases.html" aria-label="バージョン履歴と復元方法を開く">v2026.12.22.1</a>
     <button type="button" id="theme-toggle" class="theme-toggle" aria-label="ダークモードに切り替え" title="ダークモードに切り替え">
           <svg class="icon-sun" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
             <circle cx="12" cy="12" r="4"></circle>
@@ -1068,8 +1117,8 @@
       </tbody></table></div>
     </details>
     <details class="app-group panel" data-group="other" open>
-      <summary>その他 <span class="group-count">13件</span></summary>
-      <div class="table-wrap"><table aria-label="その他"><thead><tr><th>#</th><th>アプリ（サービス）</th><th>GitHubリポジトリ</th><th>概要</th></tr></thead><tbody data-order-group="other" data-order-storage="other-a" data-order-from="other">
+      <summary>ツールアプリ <span class="group-count">14件</span></summary>
+      <div class="table-wrap"><table aria-label="ツールアプリ"><thead><tr><th>#</th><th>アプリ（サービス）</th><th>GitHubリポジトリ</th><th>概要</th></tr></thead><tbody data-order-group="other" data-order-storage="other-b" data-order-from="other-a other">
             <tr class="app-card" id="satto-yomiage-entry">
               <td>27</td>
               <td><a class="service-link" href="https://192.168.68.221:8027/" rel="noopener">さっと読み上げ</a><span class="port-badge" aria-label="ポート番号 8027" title="接続先の指定ポート">PORT 8027</span></td>
@@ -1175,23 +1224,6 @@
               <td><div class="desc-toggle-row"><span class="desc-title">概要</span><label class="switch" title="概要の表示切替"><input type="checkbox" class="desc-switch" aria-label="Webアプリ共通化の概要の表示切替"><span class="slider"></span></label></div><div class="desc-text" hidden>テーマ・キー操作・ドラッグ＆ドロップなどの共通UI部品とサイト適用診断。登録サイトの導入状況や競合リスクを確認し、試験導入の手順と部品を取得できます。カタログの版はリンク先で確認できます。221:8013・共通CA HTTPS・信頼済みLAN限定。</div></td>
             </tr>
             <tr class="app-card">
-              <td>16</td>
-              <td><a class="service-link" href="https://192.168.68.221:8014/" rel="noopener">AIタスクモニタ</a><span class="port-badge" aria-label="ポート番号 8014" title="接続先の指定ポート">PORT 8014</span> <a class="status-link" aria-label="AIタスクモニタの状態を見る" href="https://192.168.68.221:8013/service-status.html?app=ai-activity">状態を見る</a> <span class="note" data-observation-id="ai-activity">観測時刻：未確認（遷移先で確認）</span></td>
-              <td><a class="repo-link" href="https://github.com/besteffortnet/agent-activity-web" rel="noopener">besteffortnet/agent-activity-web</a> <span class="note">Private</span></td>
-              <td>
-                <div class="desc-toggle-row">
-                  <span class="desc-title">概要</span>
-                  <label class="switch" title="概要の表示切替">
-                    <input type="checkbox" class="desc-switch" aria-label="エージェント活動ログの概要の表示切替">
-                    <span class="slider"></span>
-                  </label>
-                </div>
-                <div class="desc-text" hidden>
-                  ObsidianのMarkdown日誌をCodex・Claude・agy別に閲覧。期間・全文検索、未完了一覧、原文表示。<span class="note">221:8014・信頼LAN限定・読取専用。日誌本文はGit管理外。</span>
-                </div>
-              </td>
-            </tr>
-            <tr class="app-card">
               <td>17</td>
               <td><a class="service-link" href="https://github.com/besteffortnet/lan-direct-transfer#起動" rel="noopener">LAN間ファイル移動</a><span class="port-badge port-badge-standard" aria-label="接続先 URL の HTTPS 標準ポート 443。サービス内部のポートは不明" title="URLの標準ポート。サービス内部のポートは不明">HTTPS 443</span> <span class="note" aria-label="アプリの待受ポート8401。ローカル接続専用"><b>LOCAL 8401</b>（SSH接続）</span></td>
               <td><a class="repo-link" href="https://github.com/besteffortnet/lan-direct-transfer" rel="noopener">besteffortnet/lan-direct-transfer</a> <span class="note">Private</span></td>
@@ -1212,24 +1244,6 @@
               <td><a class="repo-link" href="https://github.com/besteffortnet/video-editor-221" rel="noopener">besteffortnet/video-editor-221</a> <span class="note">Private</span></td>
               <td><div class="desc-toggle-row"><span class="desc-title">概要</span><label class="switch" title="概要の表示切替"><input type="checkbox" class="desc-switch" aria-label="Video Studio 221の概要の表示切替"><span class="slider"></span></label></div><div class="desc-text" hidden>動画のプレビュー・トリム、字幕編集、Resolve自動字幕、YouTube向けMP4書き出し。<span class="note">221:8024・HTTPS・認証なし。自宅LANやTailscaleのサブネット経由で利用できます。</span></div></td>
             </tr>
-            <tr class="app-card" id="m4-backup-status-entry">
-              <td>25</td>
-              <td><a class="service-link" href="https://192.168.68.221:8025/" rel="noopener">M4 バックアップ状況</a><span class="port-badge" aria-label="ポート番号 8025" title="接続先の指定ポート">PORT 8025</span> <a href="https://100.111.232.17:8025/" rel="noopener">Tailscale</a></td>
-              <td><a class="repo-link" href="https://github.com/besteffortnet/backup-status-web" rel="noopener">besteffortnet/backup-status-web</a> <span class="note">Private</span></td>
-              <td><div class="desc-toggle-row"><span class="desc-title">概要</span><label class="switch" title="概要の表示切替"><input type="checkbox" class="desc-switch" aria-label="M4 バックアップ状況の概要の表示切替"><span class="slider"></span></label></div><div class="desc-text" hidden>MBA230とGoogle Driveの保存状況・設定・失敗の記録を確認できます。Hubtermにログインすると、Google Driveの世代とファイルを選び、M4の新しいフォルダへ復元できます。<span class="note">221:8025・HTTPS・自宅LANとTailscaleから利用。</span></div></td>
-            </tr>
-            <tr class="app-card" id="agent-fleet-dashboard-entry">
-              <td>28</td>
-              <td><a class="service-link" href="https://192.168.68.221:8026/" rel="noopener">AIエージェント稼働状況</a><span class="port-badge" aria-label="ポート番号 8026" title="接続先の指定ポート">PORT 8026</span></td>
-              <td><a class="repo-link" href="https://github.com/besteffortnet/agent-fleet-dashboard" rel="noopener">besteffortnet/agent-fleet-dashboard</a> <span class="note">Private</span></td>
-              <td><div class="desc-toggle-row"><span class="desc-title">概要</span><label class="switch" title="概要の表示切替"><input type="checkbox" class="desc-switch" aria-label="AIエージェント稼働状況の概要の表示切替"><span class="slider"></span></label></div><div class="desc-text" hidden>4端末のChatGPT/Codex・Claude・agyについて、ログイン・稼働・エージェント間やツールの利用可否・自動アップデートの状況を一覧する読取専用画面。<span class="note">221:8026・HTTPS・自宅LANから利用。</span></div></td>
-            </tr>
-      </tbody></table></div>
-    </details>
-
-    <details class="app-group panel" data-group="layer-b">
-      <summary>B層 <span class="group-count">1件</span></summary>
-      <div class="table-wrap"><table aria-label="B層"><thead><tr><th>#</th><th>アプリ（サービス）</th><th>GitHubリポジトリ</th><th>概要</th></tr></thead><tbody data-order-group="layer-b" data-order-from="other">
             <tr class="app-card">
               <td>8</td>
               <td><a class="service-link" href="https://192.168.68.221:8004">hubterm</a><span class="port-badge" aria-label="ポート番号 8004" title="接続先の指定ポート">PORT 8004</span> <a class="status-link" aria-label="hubtermの状態を見る" href="https://192.168.68.221:8013/service-status.html?app=hubterm">状態を見る</a> <span class="note" data-observation-id="hubterm">観測時刻：未確認（遷移先で確認）</span></td>
@@ -1249,9 +1263,43 @@
             </tr>
       </tbody></table></div>
     </details>
+    <details class="app-group panel" data-group="monitor" open>
+      <summary>モニタ <span class="group-count">3件</span></summary>
+      <div class="table-wrap"><table aria-label="モニタ"><thead><tr><th>#</th><th>アプリ（サービス）</th><th>GitHubリポジトリ</th><th>概要</th></tr></thead><tbody data-order-group="monitor" data-order-from="other-a other">
+            <tr class="app-card">
+              <td>16</td>
+              <td><a class="service-link" href="https://192.168.68.221:8014/" rel="noopener">AIタスクモニタ</a><span class="port-badge" aria-label="ポート番号 8014" title="接続先の指定ポート">PORT 8014</span> <a class="status-link" aria-label="AIタスクモニタの状態を見る" href="https://192.168.68.221:8013/service-status.html?app=ai-activity">状態を見る</a> <span class="note" data-observation-id="ai-activity">観測時刻：未確認（遷移先で確認）</span></td>
+              <td><a class="repo-link" href="https://github.com/besteffortnet/agent-activity-web" rel="noopener">besteffortnet/agent-activity-web</a> <span class="note">Private</span></td>
+              <td>
+                <div class="desc-toggle-row">
+                  <span class="desc-title">概要</span>
+                  <label class="switch" title="概要の表示切替">
+                    <input type="checkbox" class="desc-switch" aria-label="エージェント活動ログの概要の表示切替">
+                    <span class="slider"></span>
+                  </label>
+                </div>
+                <div class="desc-text" hidden>
+                  ObsidianのMarkdown日誌をCodex・Claude・agy別に閲覧。期間・全文検索、未完了一覧、原文表示。<span class="note">221:8014・信頼LAN限定・読取専用。日誌本文はGit管理外。</span>
+                </div>
+              </td>
+            </tr>
+            <tr class="app-card" id="agent-fleet-dashboard-entry">
+              <td>28</td>
+              <td><a class="service-link" href="https://192.168.68.221:8026/" rel="noopener">AIエージェント稼働状況</a><span class="port-badge" aria-label="ポート番号 8026" title="接続先の指定ポート">PORT 8026</span></td>
+              <td><a class="repo-link" href="https://github.com/besteffortnet/agent-fleet-dashboard" rel="noopener">besteffortnet/agent-fleet-dashboard</a> <span class="note">Private</span></td>
+              <td><div class="desc-toggle-row"><span class="desc-title">概要</span><label class="switch" title="概要の表示切替"><input type="checkbox" class="desc-switch" aria-label="AIエージェント稼働状況の概要の表示切替"><span class="slider"></span></label></div><div class="desc-text" hidden>4端末のChatGPT/Codex・Claude・agyについて、ログイン・稼働・エージェント間やツールの利用可否・自動アップデートの状況を一覧する読取専用画面。<span class="note">221:8026・HTTPS・自宅LANから利用。</span></div></td>
+            </tr>
+            <tr class="app-card" id="m4-backup-status-entry">
+              <td>25</td>
+              <td><a class="service-link" href="https://192.168.68.221:8025/" rel="noopener">M4 バックアップ状況</a><span class="port-badge" aria-label="ポート番号 8025" title="接続先の指定ポート">PORT 8025</span> <a href="https://100.111.232.17:8025/" rel="noopener">Tailscale</a></td>
+              <td><a class="repo-link" href="https://github.com/besteffortnet/backup-status-web" rel="noopener">besteffortnet/backup-status-web</a> <span class="note">Private</span></td>
+              <td><div class="desc-toggle-row"><span class="desc-title">概要</span><label class="switch" title="概要の表示切替"><input type="checkbox" class="desc-switch" aria-label="M4 バックアップ状況の概要の表示切替"><span class="slider"></span></label></div><div class="desc-text" hidden>MBA230とGoogle Driveの保存状況・設定・失敗の記録を確認できます。Hubtermにログインすると、Google Driveの世代とファイルを選び、M4の新しいフォルダへ復元できます。<span class="note">221:8025・HTTPS・自宅LANとTailscaleから利用。</span></div></td>
+            </tr>
+      </tbody></table></div>
+    </details>
     <details class="app-group panel" data-group="layer-c">
-      <summary>C層 <span class="group-count">3件</span></summary>
-      <div class="table-wrap"><table aria-label="C層"><thead><tr><th>#</th><th>アプリ（サービス）</th><th>GitHubリポジトリ</th><th>概要</th></tr></thead><tbody data-order-group="layer-c" data-order-from="other">
+      <summary>外部サイト <span class="group-count">3件</span></summary>
+      <div class="table-wrap"><table aria-label="外部サイト"><thead><tr><th>#</th><th>アプリ（サービス）</th><th>GitHubリポジトリ</th><th>概要</th></tr></thead><tbody data-order-group="layer-c" data-order-from="other">
             <tr class="app-card">
               <td>5</td>
               <td><a class="service-link" href="https://script.google.com/a/macros/focus88.co.jp/s/AKfycbwD_l9IRLfisTixvVOn1BGxIGm7pTXxiOy3R3Zl3_e9y9P6Whm-gu9uHNbVAoB8aCIa/exec">AllTimeBest Navigator</a><span class="port-badge port-badge-standard" aria-label="接続先 URL の HTTPS 標準ポート 443。サービス内部のポートは不明" title="URLの標準ポート。サービス内部のポートは不明">HTTPS 443</span> <a class="status-link" aria-label="AllTimeBest Navigatorの状態を見る" href="https://192.168.68.221:8013/service-status.html?app=alltimebest">状態を見る</a> <span class="note" data-observation-id="alltimebest">観測時刻：未確認（遷移先で確認）</span></td>
@@ -1377,7 +1425,7 @@
       });
     });
   </script>
-<script src="row-order.js?v=18"></script>
+<script src="row-order.js?v=19"></script>
 <script src="observation-times.js?v=2026.11.04.10"></script>
 <script>
 /* 一覧の検索・絞り込み・概要の先出し。
@@ -1535,7 +1583,12 @@
     button.dataset.group = id;
     button.setAttribute('aria-pressed', 'false');
     const name = document.createElement('span');
-    name.textContent = label;
+    name.className = 'chip-label';
+    // 狭い幅では「ツール／アプリ」「外部／サイト」の位置で折り返せるようにする。
+    label.split(/(?=アプリ|サイト)/).forEach((part, index) => {
+      if (index) name.append(document.createElement('wbr'));
+      name.append(part);
+    });
     const count = document.createElement('span');
     count.className = 'chip-count';
     button.append(name, count);
@@ -1546,6 +1599,11 @@
   }
   addChip('all', 'すべて');
   groups.forEach(group => addChip(group.dataset.group, groupLabel(group)));
+  // 大項目を並べ替えたら、上部の分類と一括コピーの順もそろえる。
+  document.addEventListener('webui:group-order', () => {
+    groups.splice(0, groups.length, ...document.querySelectorAll('.app-group'));
+    groups.forEach(group => chipList.append(chips.get(group.dataset.group).button.parentElement));
+  });
 
   function matches(row, terms) {
     return terms.every(term => row._search.includes(term));

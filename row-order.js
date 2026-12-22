@@ -4,6 +4,10 @@
 (function () {
   'use strict';
   const orderStates = new Map();
+  function updateReset() {
+    const reset = document.getElementById('reset-order');
+    if (reset) reset.disabled = Array.from(orderStates.values()).every(Boolean);
+  }
   document.querySelectorAll('tbody[data-order-group]').forEach(function (body) {
   const original = Array.from(body.rows);
   const prefix = 'webui.row-order.v2.';
@@ -82,7 +86,7 @@
       const current = rows();
       const hasSpacer = current.some(r => r.classList.contains('spacer-slot'));
       orderStates.set(body, !invalidSavedOrder && !hasSpacer && current.every((r, i) => r === original[i]));
-      reset.disabled = Array.from(orderStates.values()).every(Boolean);
+      updateReset();
     }
   }
 
@@ -101,7 +105,10 @@
     let raw = localStorage.getItem(key);
     const legacy = raw === null;
     // Read the old group without overwriting it so the other groups can still inherit their order.
-    if (legacy && body.dataset.orderFrom) raw = localStorage.getItem(prefix + body.dataset.orderFrom);
+    if (legacy) for (const from of (body.dataset.orderFrom || '').split(' ').filter(Boolean)) {
+      raw = localStorage.getItem(prefix + from);
+      if (raw !== null) break;
+    }
     if (raw === null) raw = localStorage.getItem('webui.row-order.v1');
     let saved = raw === null ? null : JSON.parse(raw);
     if (legacy && Array.isArray(saved) && saved.every(id => typeof id === 'string') && new Set(saved).size === saved.length && saved.filter(id => id.startsWith('spacer:')).length <= maxSpacers) {
@@ -437,4 +444,219 @@
     });
   }
   });
+
+  /* ---------- 大項目（教材・本棚など）の並べ替え ----------
+     見出し右端のつまみは指でもマウスでも、見出し全体はマウスで動かせる。
+     指で見出しに触れたときは、これまでどおりスクロールと開閉を優先する。 */
+  (function () {
+    const initial = Array.from(document.querySelectorAll('.app-group'));
+    if (initial.length < 2) return;
+    const parent = initial[0].parentNode;
+    const end = initial[initial.length - 1].nextElementSibling;
+    const key = 'webui.group-order.v1';
+    const status = document.getElementById('order-status');
+    const root = document.documentElement;
+    const idOf = group => group.dataset.group;
+    const current = () => Array.from(parent.querySelectorAll('.app-group'));
+    const headingOf = group => group.querySelector('summary');
+    const calm = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const SLIDE = 'transform .22s cubic-bezier(.2, 0, 0, 1)';
+    let drag = null, suppressClick = false;
+
+    function place(order) {
+      order.forEach(group => parent.insertBefore(group, end));
+      changed();
+    }
+    function changed() {
+      orderStates.set(parent, current().every((group, i) => group === initial[i]));
+      updateReset();
+      document.dispatchEvent(new CustomEvent('webui:group-order'));
+    }
+    function save(message) {
+      changed();
+      try { localStorage.setItem(key, JSON.stringify(current().map(idOf))); }
+      catch (_) { message += ' このブラウザでは保存できないため、再読込で元に戻ります。'; }
+      if (status) status.textContent = message;
+    }
+
+    // 保存後に増えた大項目は、初期の並びで直前にある大項目の後ろへ入れる。
+    function restore() {
+      let saved = null;
+      try { saved = JSON.parse(localStorage.getItem(key)); } catch (_) {}
+      if (!Array.isArray(saved)) return;
+      const order = [];
+      saved.forEach(id => {
+        const group = initial.find(item => idOf(item) === id);
+        if (group && !order.includes(group)) order.push(group);
+      });
+      initial.forEach((group, i) => {
+        if (!order.includes(group)) order.splice(i ? order.indexOf(initial[i - 1]) + 1 : 0, 0, group);
+      });
+      place(order);
+    }
+
+    // 絞り込み中は隠れた大項目との前後が分からないため、並べ替えを止める。
+    function blocked() {
+      const filtering = document.getElementById('filter-bar')?.dataset.queryActive === 'true' || initial.some(group => group.hidden);
+      if (filtering && status) status.textContent = '絞り込み中は大項目を並べ替えできません。「すべて」に戻してください。';
+      return filtering;
+    }
+
+    // 並びを変え、ほかの大項目を今の見た目の位置から新しい位置へ滑らせる。
+    function slide(items, move) {
+      const before = new Map(items.map(item => [item, item.getBoundingClientRect().top]));
+      move();
+      if (calm()) return;
+      items.forEach(item => { item.style.transition = 'none'; item.style.transform = ''; });
+      const deltas = items.map(item => before.get(item) - item.getBoundingClientRect().top);
+      items.forEach((item, i) => { if (deltas[i]) item.style.transform = `translate3d(0, ${deltas[i]}px, 0)`; });
+      parent.offsetHeight; // 強制リフローで開始位置を確定
+      items.forEach((item, i) => { item.style.transition = deltas[i] ? SLIDE : ''; item.style.transform = ''; });
+    }
+
+    function start() {
+      const d = drag, group = d.group;
+      const box = headingOf(group).getBoundingClientRect();
+      d.active = true;
+      d.top = box.top;
+      d.others = current().filter(item => item !== group);
+      root.classList.add('ordering', 'group-ordering');
+      const height = headingOf(group).offsetHeight;
+      d.placeholder = document.createElement('div');
+      d.placeholder.className = 'group-placeholder';
+      d.placeholder.style.height = height + 'px';
+      // 見出しだけに縮めても、つかんだ見出しが画面上の同じ高さに残るようにする。
+      d.offset = document.createElement('div');
+      parent.insertBefore(d.offset, current()[0]);
+      parent.insertBefore(d.placeholder, group);
+      group.classList.add('group-dragging');
+      Object.assign(group.style, {left: box.left - 10 + 'px', top: box.top + 'px', width: box.width + 20 + 'px'});
+      const scroll = d.placeholder.getBoundingClientRect().top + window.scrollY - box.top;
+      d.offset.style.height = Math.max(0, -scroll) + 'px';
+      window.scrollTo(0, Math.max(0, scroll));
+      try { d.handle.setPointerCapture(d.id); } catch (_) {}
+      d.frame = requestAnimationFrame(tick);
+    }
+
+    function follow() {
+      const d = drag;
+      const dy = d.y - d.startY;
+      d.group.style.transform = `translate3d(0, ${dy}px, 0) scale(1.01)`;
+      // 見出しの6割まで重なったら入れ替える。戻りにも余裕があるため、境目でちらつかない。
+      const slack = d.placeholder.offsetHeight * .4;
+      const drift = d.top + dy - d.placeholder.getBoundingClientRect().top;
+      const near = d.others.map(item => [item, item.offsetTop - d.placeholder.offsetTop]);
+      const step = drift > 0
+        ? near.filter(([, distance]) => distance > 0 && drift > distance - slack).pop()
+        : near.find(([, distance]) => distance < 0 && drift < distance + slack);
+      if (!step) return;
+      slide(d.others, () => parent.insertBefore(d.placeholder, drift > 0 ? step[0].nextElementSibling : step[0]));
+    }
+
+    // 指やマウスが止まっていても、画面端では見出しが残る側へスクロールを続ける。
+    function tick() {
+      if (!drag || !drag.active || drag.settling) return;
+      const edge = 60, bar = document.querySelector('.theme-bar');
+      const top = bar ? bar.getBoundingClientRect().bottom : 0;
+      const rects = [drag.placeholder, ...drag.others].map(item => item.getBoundingClientRect());
+      if (drag.y < top + edge && Math.min(...rects.map(r => r.top)) < top) window.scrollBy(0, -8);
+      else if (drag.y > innerHeight - edge && Math.max(...rects.map(r => r.bottom)) > innerHeight) window.scrollBy(0, 8);
+      follow();
+      drag.frame = requestAnimationFrame(tick);
+    }
+
+    function finish(cancelled) {
+      if (!drag || drag.settling) return;
+      const d = drag;
+      if (!d.active) { drag = null; return; }
+      if (!cancelled) follow(); // 素早く離したときも、最後の位置まで反映する。
+      d.settling = true;
+      cancelAnimationFrame(d.frame);
+      suppressClick = true;
+      if (cancelled) slide(d.others, () => parent.insertBefore(d.placeholder, d.group));
+      const target = d.placeholder.getBoundingClientRect().top;
+      if (!calm()) {
+        d.group.style.transition = 'transform .16s ease-out';
+        d.group.style.transform = `translate3d(0, ${target - d.top}px, 0)`;
+      }
+      setTimeout(() => {
+        parent.insertBefore(d.group, d.placeholder);
+        d.placeholder.remove();
+        d.offset.remove();
+        d.group.classList.remove('group-dragging');
+        [d.group, ...d.others].forEach(item => ['left', 'top', 'width', 'transform', 'transition'].forEach(name => { item.style[name] = ''; }));
+        root.classList.remove('ordering', 'group-ordering');
+        try { if (d.handle.hasPointerCapture(d.id)) d.handle.releasePointerCapture(d.id); } catch (_) {}
+        drag = null;
+        // 中身を戻した後も、離した見出しを同じ高さに保つ。
+        window.scrollBy(0, headingOf(d.group).getBoundingClientRect().top - target);
+        headingOf(d.group).focus({preventScroll: true});
+        if (cancelled) { if (status) status.textContent = '移動を取り消しました。'; }
+        else save('大項目の順序を保存しました。');
+      }, calm() ? 0 : 170);
+    }
+
+    initial.forEach(group => {
+      const heading = headingOf(group);
+      heading.setAttribute('aria-describedby', 'order-help');
+      const grip = document.createElement('span');
+      grip.className = 'group-grip';
+      grip.setAttribute('aria-hidden', 'true');
+      grip.title = 'ドラッグで大項目を移動';
+      grip.innerHTML = '<svg viewBox="0 0 24 24" fill="currentColor"><circle cx="9" cy="6" r="1.6"/><circle cx="15" cy="6" r="1.6"/><circle cx="9" cy="12" r="1.6"/><circle cx="15" cy="12" r="1.6"/><circle cx="9" cy="18" r="1.6"/><circle cx="15" cy="18" r="1.6"/></svg>';
+      heading.append(grip);
+      heading.addEventListener('pointerdown', e => {
+        if (drag || e.button !== 0 || !e.isPrimary) return;
+        const onGrip = grip.contains(e.target);
+        if (!onGrip && e.pointerType !== 'mouse') return;
+        drag = {group, handle: onGrip ? grip : heading, id: e.pointerId, startY: e.clientY, startX: e.clientX, y: e.clientY, active: false};
+      });
+      heading.addEventListener('dragstart', e => e.preventDefault());
+      heading.addEventListener('keydown', e => {
+        if (e.target !== heading || !e.altKey || !['ArrowUp', 'ArrowDown'].includes(e.key) || drag) return;
+        e.preventDefault();
+        if (blocked()) return;
+        const order = current();
+        const up = e.key === 'ArrowUp';
+        const other = order[order.indexOf(group) + (up ? -1 : 1)];
+        if (!other) return;
+        slide(order, () => parent.insertBefore(group, up ? other : other.nextSibling));
+        heading.focus({preventScroll: true});
+        heading.scrollIntoView({block: 'nearest'});
+        save('大項目の順序を保存しました。');
+      });
+    });
+
+    document.addEventListener('pointermove', e => {
+      if (!drag || e.pointerId !== drag.id || drag.settling) return;
+      drag.y = e.clientY;
+      if (drag.active) return;
+      if (Math.hypot(e.clientX - drag.startX, e.clientY - drag.startY) < 6) return;
+      if (blocked()) { drag = null; suppressClick = true; return; }
+      start();
+    });
+    window.addEventListener('pointerup', e => {
+      if (!drag || e.pointerId !== drag.id) return;
+      if (!drag.settling) drag.y = e.clientY;
+      finish(false);
+    });
+    window.addEventListener('pointercancel', e => { if (drag && e.pointerId === drag.id) finish(true); });
+    window.addEventListener('blur', () => finish(true));
+    document.addEventListener('keydown', e => { if (e.key === 'Escape' && drag && drag.active) { e.preventDefault(); finish(true); } });
+    // 移動の終わりに出るクリックで、大項目を開閉しない。キー操作のクリック（detail が 0）は止めない。
+    document.addEventListener('pointerdown', () => { suppressClick = false; }, true);
+    document.addEventListener('click', e => {
+      if (!suppressClick || !e.detail || !e.target.closest || !e.target.closest('.app-group > summary')) return;
+      suppressClick = false;
+      e.preventDefault();
+      e.stopImmediatePropagation();
+    }, true);
+
+    const reset = document.getElementById('reset-order');
+    if (reset) reset.addEventListener('click', () => {
+      try { localStorage.removeItem(key); } catch (_) {}
+      place(initial);
+    });
+    restore();
+  })();
 })();
