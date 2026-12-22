@@ -36,9 +36,9 @@ const legacyKey = 'webui.row-order.v2.other';
           const sites = ['AllTimeBest Navigator', 'Narrative Tsuzuri', 'uekiakio.com'];
           const tools = await names(other);
           assert.equal(await page.locator('[data-group="layer-b"]').count(), 0);
-          assert.match(await title(other).textContent(), /^ツールアプリ 17件$/);
+          assert.match(await title(other).textContent(), /^ツールアプリ 14件$/);
           assert.match(await title(groupC).textContent(), /^外部サイト 3件$/);
-          assert.equal(tools.length, 17);
+          assert.equal(tools.length, 14);
           assert.equal(tools.at(-1), 'hubterm');
           assert.deepEqual(await names(groupC), sites);
           assert.equal(await links(other).last().isVisible(), true);
@@ -52,7 +52,7 @@ const legacyKey = 'webui.row-order.v2.other';
           await page.evaluate(() => localStorage.removeItem('webui.row-order.v2.other-a'));
           await page.reload();
 
-          const legacy = await page.locator('[data-order-group="other"] .app-card, [data-order-group^="layer-"] .app-card')
+          const legacy = await page.locator('[data-order-group="other"] .app-card, [data-order-group="monitor"] .app-card, [data-order-group^="layer-"] .app-card')
             .evaluateAll(rows => rows.map(row => row.dataset.orderId).reverse());
           legacy.splice(2, 0, 'spacer:old-layout');
           await page.evaluate(({legacyKey, legacy}) => localStorage.setItem(legacyKey, JSON.stringify(legacy)), {legacyKey, legacy});

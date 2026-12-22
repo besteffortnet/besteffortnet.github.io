@@ -6,11 +6,14 @@
       "ref": "webui-apps-v2026.12.22.1",
       "timestamp": "2026-12-22T11:37:28+09:00",
       "actor": "Claude",
-      "summary": "分類を整理。「その他」を「ツールアプリ」に変え、B層のhubtermを統合する。「C層」は「外部サイト」に変える。件数の表示を実際の行数に合わせ、保存済みの並び順は引き継ぐ。幅が足りない画面では、上部の長い分類名を2行で表示する。",
+      "candidate": true,
+      "summary": "分類を整理し、大項目を並べ替えられるようにする。「その他」を「ツールアプリ」に変えてB層のhubtermを統合し、「C層」を「外部サイト」に変える。大項目「モニタ」を作り、AIタスクモニタ、AIエージェント稼働状況、M4 バックアップ状況を移す。大項目は見出し右端のつまみのドラッグか Alt＋↑／↓ で動かせ、順序をブラウザに保存する。件数の表示を実際の行数に合わせ、保存済みの行の順序は引き継ぐ。幅が足りない画面では、上部の長い分類名を2行で表示する。",
       "files": [
         "webui-apps.html",
+        "row-order.js",
         "webui-release-history.json",
         "tests/directory-search-browser.cjs",
+        "tests/group-order-browser.cjs",
         "tests/layer-groups-browser.cjs"
       ]
     },

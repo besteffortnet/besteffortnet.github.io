@@ -41,8 +41,8 @@ const orderKey = 'webui.row-order.v2.library';
           assert.equal(await visibleCards(), 31);
           assert.equal(await status.textContent(), '全31件を表示');
           assert.equal(await chip('all').getAttribute('aria-pressed'), 'true');
-          assert.deepEqual(await page.locator('#group-chips .chip-label').allTextContents(), ['すべて', '教材', '本棚', 'ツールアプリ', '外部サイト']);
-          assert.deepEqual(await page.locator('#group-chips .chip-count').allTextContents(), ['31', '3', '8', '17', '3']);
+          assert.deepEqual(await page.locator('#group-chips .chip-label').allTextContents(), ['すべて', '教材', '本棚', 'ツールアプリ', 'モニタ', '外部サイト']);
+          assert.deepEqual(await page.locator('#group-chips .chip-count').allTextContents(), ['31', '3', '8', '14', '3', '3']);
 
           const clipboardButton = page.locator('.theme-bar #copy-all-links');
           assert.equal(await page.locator('input[type=search]').count(), 0);
