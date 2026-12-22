@@ -2,6 +2,29 @@
   "schema": 1,
   "versions": [
     {
+      "version": "2026.12.22.3",
+      "ref": "webui-apps-v2026.12.22.3",
+      "timestamp": "2026-12-22T14:00:00+09:00",
+      "actor": "Claude",
+      "candidate": true,
+      "summary": "アプリ名の検索欄と、よく使うアプリを一番上に固定する☆を付ける。カードはアプリ名と状態だけにし、ポート番号・リポジトリ・概要は「詳細」に入れる。8023〜8031の10件にも「状態を見る」を付ける。Irodoriの2件を「オーディオブック作成」と「TTSプレイグラウンド」（8023/playground）に分ける。「停止中（11/14確認）」の固定の文をやめ、停止中のアプリを一番下にまとめる。見出しの件数は実際の行数から出し、フッターの最終更新を版に合わせる。",
+      "files": [
+        "webui-apps.html",
+        "row-order.js",
+        "observation-times.js",
+        "webui-release-history.json",
+        ".github/workflows/webui-restore-contract.yml",
+        "tests/directory-page.test.cjs",
+        "tests/support/mini-dom.cjs",
+        "tests/compact-header-browser.cjs",
+        "tests/directory-search-browser.cjs",
+        "tests/layer-groups-browser.cjs",
+        "tests/test_directory_markup.py",
+        "tests/test_observation_mapping.py",
+        "tests/test_vr_service_scope.py"
+      ]
+    },
+    {
       "version": "2026.12.22.2",
       "ref": "webui-apps-v2026.12.22.2",
       "timestamp": "2026-12-22T12:02:17+09:00",
