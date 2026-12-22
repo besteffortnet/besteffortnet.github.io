@@ -70,6 +70,7 @@ const shots = process.env.SCREENSHOT_DIR;
           if (cancel) await page.keyboard.press('Escape');
           await send('up', finalY);
           await settled();
+          if (!cancel) assert.equal(await page.locator('#order-status').textContent(), '大項目の順序を保存しました。', label);
         };
 
         // 並びと件数。見出しのつまみは指で押せる大きさがある。
