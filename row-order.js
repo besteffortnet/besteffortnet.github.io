@@ -542,12 +542,13 @@
       const d = drag;
       const dy = d.y - d.startY;
       d.group.style.transform = `translate3d(0, ${dy}px, 0) scale(1.01)`;
-      // 着地先とのずれが隣までの距離の6割を超えたら入れ替える。戻りにも余裕があるため、境目でちらつかない。
+      // 見出しの6割まで重なったら入れ替える。戻りにも余裕があるため、境目でちらつかない。
+      const slack = d.placeholder.offsetHeight * .4;
       const drift = d.top + dy - d.placeholder.getBoundingClientRect().top;
       const near = d.others.map(item => [item, item.offsetTop - d.placeholder.offsetTop]);
       const step = drift > 0
-        ? near.filter(([, distance]) => distance > 0 && drift > distance * .6).pop()
-        : near.find(([, distance]) => distance < 0 && drift < distance * .6);
+        ? near.filter(([, distance]) => distance > 0 && drift > distance - slack).pop()
+        : near.find(([, distance]) => distance < 0 && drift < distance + slack);
       if (!step) return;
       slide(d.others, () => parent.insertBefore(d.placeholder, drift > 0 ? step[0].nextElementSibling : step[0]));
     }
