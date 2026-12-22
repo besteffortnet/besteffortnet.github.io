@@ -449,7 +449,9 @@
      見出し左端のつまみは指でもマウスでも、見出し全体はマウスで動かせる。
      指で見出しに触れたときは、これまでどおりスクロールと開閉を優先する。 */
   (function () {
-    const initial = Array.from(document.querySelectorAll('.app-group'));
+    // data-fixed の「停止中」は並べ替えの対象にせず、常に一番下に置く。
+    const sortable = '.app-group:not([data-fixed])';
+    const initial = Array.from(document.querySelectorAll(sortable));
     if (initial.length < 2) return;
     const parent = initial[0].parentNode;
     const end = initial[initial.length - 1].nextElementSibling;
@@ -457,7 +459,7 @@
     const status = document.getElementById('order-status');
     const root = document.documentElement;
     const idOf = group => group.dataset.group;
-    const current = () => Array.from(parent.querySelectorAll('.app-group'));
+    const current = () => Array.from(parent.querySelectorAll(sortable));
     const headingOf = group => group.querySelector('summary');
     const calm = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     const SLIDE = 'transform .22s cubic-bezier(.2, 0, 0, 1)';

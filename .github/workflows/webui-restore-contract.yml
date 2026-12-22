@@ -25,5 +25,5 @@ jobs:
         run: python3 tools/audit_observation_mapping.py
       - name: Run existing directory checks
         run: |
-          node --test tests/row-order-storage.test.cjs tests/theme-toggle.test.cjs tests/webui-releases.test.cjs tests/observation-timeout.test.cjs
+          node --test tests/row-order-storage.test.cjs tests/theme-toggle.test.cjs tests/webui-releases.test.cjs tests/observation-timeout.test.cjs tests/directory-page.test.cjs
           PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s tests -p 'test_*.py'

@@ -249,6 +249,47 @@
     .chip:focus-visible { outline: 3px solid var(--outline); outline-offset: 2px; }
     .chip[aria-pressed="true"] { color: var(--on-accent); background: var(--accent); border-color: var(--accent); }
     .chip-count { font-size: .76rem; font-weight: 700; font-variant-numeric: tabular-nums; opacity: .8; }
+    .search-box { display: block; }
+    .search-box input {
+      width: 100%;
+      min-height: 44px;
+      padding: 8px 14px;
+      color: var(--ink);
+      background: var(--paper);
+      border: 1px solid var(--line-strong);
+      border-radius: 10px;
+      font: inherit;
+      font-size: 16px; /* 16px未満だと、iPhoneで押したときに画面が拡大する */
+    }
+    .search-box input:focus-visible { outline: 3px solid var(--outline); outline-offset: 2px; }
+
+    /* よく使うアプリ（カードの☆で選ぶ） */
+    .favorites { margin: 0 0 24px; }
+    .favorites[hidden] { display: none; }
+    .favorites h2 { margin: 0 0 10px; font-size: 1.05rem; font-weight: 800; }
+    .favorites ul { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin: 0; padding: 0; list-style: none; }
+    .favorites li { display: flex; align-items: center; min-width: 0; background: var(--paper); border: 1px solid var(--line); border-radius: 10px; }
+    .favorites li a { flex: 1; min-width: 0; display: flex; align-items: center; min-height: 44px; padding: 4px 0 4px 12px; color: var(--ink); font-size: .92rem; font-weight: 700; line-height: 1.3; overflow-wrap: anywhere; }
+    .favorite-toggle {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex: none;
+      width: 44px;
+      height: 44px;
+      padding: 0;
+      color: var(--muted);
+      background: none;
+      border: 0;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+    .favorite-toggle svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linejoin: round; pointer-events: none; }
+    .favorite-toggle[aria-pressed="true"] { color: var(--accent); }
+    .favorite-toggle[aria-pressed="true"] svg { fill: currentColor; }
+    .favorite-toggle:hover { background: var(--accent-soft); }
+    .favorite-toggle:focus-visible { outline: 3px solid var(--outline); outline-offset: -2px; }
+
     .filter-meta { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; }
     .filter-status { margin: 0; color: var(--muted); font-size: .85rem; font-variant-numeric: tabular-nums; }
     .detail-all { display: inline-flex; align-items: center; gap: 8px; min-height: 36px; color: var(--ink); font-size: .85rem; font-weight: 600; cursor: pointer; }
@@ -509,17 +550,20 @@
       color: var(--desc-ink);
     }
 
-    .desc-lead {
-      margin: 0 0 8px;
-      color: var(--desc-ink);
-      font-size: .86rem;
-      line-height: 1.55;
-      display: -webkit-box;
-      -webkit-box-orient: vertical;
-      -webkit-line-clamp: 3;
-      line-clamp: 3;
-      overflow: hidden;
-    }
+    /* 閉じたカードはアプリ名と状態だけ。ポート番号・リポジトリ・概要は「詳細」に入れる。
+       JS が使えないときは compact-card が付かず、従来どおりすべて見える。 */
+    tbody tr.compact-card { row-gap: 4px; padding-bottom: 6px; }
+    tbody tr.compact-card td:nth-child(2) { position: relative; min-height: 28px; padding-right: 36px; }
+    tbody tr.compact-card .favorite-toggle { position: absolute; top: -9px; right: -10px; }
+    tbody tr.compact-card td:last-child { padding-top: 0; }
+    tbody tr.compact-card .desc-toggle-row { min-height: 0; }
+    tbody tr.compact-card .desc-switch-label { display: flex; align-items: center; justify-content: space-between; flex: 1; gap: 8px; min-height: 44px; cursor: pointer; }
+    tbody tr.compact-card .desc-text { margin: 0 0 8px; }
+    tbody tr.compact-card:not(.is-open) td:nth-child(3),
+    tbody tr.compact-card:not(.is-open) .port-badge,
+    tbody tr.compact-card:not(.is-open) .card-meta > .note:not([data-observed]),
+    tbody tr.compact-card:not(.is-open) td:nth-child(2) > .note { display: none; }
+    tbody tr.compact-card:not(.is-open) .card-meta > .note:has([data-observed]) { display: inline; }
 
     /* 隙間のマス（オブジェクトより小さいマス） */
     tbody tr.spacer-slot {
@@ -694,7 +738,7 @@
     footer p { margin: 0; }
 
     @media (max-width: 800px) {
-      tbody { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      tbody, .favorites ul { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     }
 
     @media (max-width: 620px) {
@@ -904,11 +948,12 @@
         <div class="help-content">
           <p>アイコンは左から、共通化・観測時刻・隙間追加・初期順・使い方です。</p>
           <p>アプリは各グループ内で、大項目（教材・本棚など）は見出し左端のつまみで、ドラッグして並べ替えます。どちらも選んで Alt＋↑／↓ でも動かせます。順序はこのブラウザに保存されます。隙間は「ツールアプリ」に追加されます。</p>
+          <p>カードの☆を押すと、そのアプリを一番上の「よく使うアプリ」に固定します。ポート番号とリポジトリは「詳細」にあります。</p>
           <p>ポートはリンク先の接続ポートです。HTTPS 443はURLの標準ポートで、サービス内部のポートとは限りません。</p>
           <p>観測時刻の取得にはLAN接続と証明書の信頼が必要です。</p>
         </div>
       </details>
-    <a class="version-link" href="webui-releases.html" aria-label="バージョン履歴と復元方法を開く">v2026.12.22.2</a>
+    <a class="version-link" href="webui-releases.html" aria-label="バージョン履歴と復元方法を開く">v2026.12.22.3</a>
     <button type="button" id="theme-toggle" class="theme-toggle" aria-label="ダークモードに切り替え" title="ダークモードに切り替え">
           <svg class="icon-sun" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
             <circle cx="12" cy="12" r="4"></circle>
@@ -977,6 +1022,9 @@
     <p id="copy-app-status" class="visually-hidden" role="status"></p>
     <p id="order-status" class="feedback" role="status" aria-live="polite"></p>
     <section class="filter-bar" id="filter-bar" aria-label="アプリの表示設定" hidden>
+      <label class="search-box"><span class="visually-hidden">アプリを検索</span>
+        <input type="search" id="app-search" placeholder="アプリ名で検索" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" maxlength="100">
+      </label>
       <div class="filter-meta">
         <p id="filter-status" class="filter-status" role="status" aria-live="polite"></p>
         <button type="button" id="clear-query" hidden>検索条件を解除</button>
@@ -987,6 +1035,10 @@
       </div>
     </section>
     <p id="empty-state" class="empty-state" role="status" hidden>条件に合うアプリがありません。<button type="button" id="empty-reset">絞り込みを解除</button></p>
+    <section class="favorites" id="favorites" aria-labelledby="favorites-title" hidden>
+      <h2 id="favorites-title">よく使うアプリ</h2>
+      <ul id="favorites-list"></ul>
+    </section>
     <details class="app-group panel" data-group="study" open>
       <summary>教材 <span class="group-count">3件</span></summary>
       <div class="table-wrap"><table aria-label="教材"><thead><tr><th>#</th><th>アプリ（サービス）</th><th>GitHubリポジトリ</th><th>概要</th></tr></thead><tbody data-order-group="study">
@@ -1071,7 +1123,7 @@
             </tr>
             <tr class="app-card">
               <td>15</td>
-              <td><a class="service-link" href="http://192.168.68.221:8012/" rel="noopener">Comic Shelf</a><span class="port-badge" aria-label="ポート番号 8012" title="接続先の指定ポート">PORT 8012</span> <a class="status-link" aria-label="Comic Shelf の HTTP 8012 の状態を見る" href="https://192.168.68.221:8013/service-status.html?app=comic">8012 状態</a> <span class="note">8012 <span data-observation-id="comic" data-observation-compact="true">観測未確認</span></span> <a class="alternate-service-link" aria-label="Comic Shelf の HTTPS 入口（ポート8019、2026年11月14日確認時点で停止中）" title="2026-11-14確認: 停止中。HTTP 8012を利用してください" href="https://192.168.68.221:8019/" rel="noopener">HTTPS</a><span class="port-badge" aria-label="HTTPS入口のポート番号 8019" title="追加HTTPS入口の指定ポート">PORT 8019</span> <span class="note">停止中（11/14確認）。HTTP 8012を利用</span> <a class="status-link" aria-label="Comic Shelf の HTTPS 8019 の状態を見る" href="https://192.168.68.221:8013/service-status.html?app=comic-https">8019 状態</a> <span class="note">8019 <span data-observation-id="comic-https" data-observation-compact="true">観測未確認</span></span></td>
+              <td><a class="service-link" href="http://192.168.68.221:8012/" rel="noopener">Comic Shelf</a><span class="port-badge" aria-label="ポート番号 8012" title="接続先の指定ポート">PORT 8012</span> <a class="status-link" aria-label="Comic Shelf の HTTP 8012 の状態を見る" href="https://192.168.68.221:8013/service-status.html?app=comic">8012 状態</a> <span class="note">8012 <span data-observation-id="comic" data-observation-compact="true">観測未確認</span></span> <a class="alternate-service-link" aria-label="Comic Shelf の HTTPS 入口（ポート8019）" title="つながらないときは HTTP 8012 を利用してください" href="https://192.168.68.221:8019/" rel="noopener">HTTPS</a><span class="port-badge" aria-label="HTTPS入口のポート番号 8019" title="追加HTTPS入口の指定ポート">PORT 8019</span> <span class="note">つながらないときは HTTP 8012 を利用</span> <a class="status-link" aria-label="Comic Shelf の HTTPS 8019 の状態を見る" href="https://192.168.68.221:8013/service-status.html?app=comic-https">8019 状態</a> <span class="note">8019 <span data-observation-id="comic-https" data-observation-compact="true">観測未確認</span></span></td>
               <td><a class="repo-link" href="https://github.com/besteffortnet/comic-reader" rel="noopener">besteffortnet/comic-reader</a> <span class="note">Private</span></td>
               <td>
                 <div class="desc-toggle-row">
@@ -1112,42 +1164,42 @@
             </tr>
             <tr class="app-card" id="irodori-audiobook-entry">
               <td>26</td>
-              <td><a class="service-link" href="https://192.168.68.221:8023/static/book.html" rel="noopener">AudioBook作成 · Irodori</a><span class="port-badge" aria-label="ポート番号 8023" title="接続先の指定ポート">PORT 8023</span></td>
+              <td><a class="service-link" href="https://192.168.68.221:8023/static/book.html" rel="noopener">オーディオブック作成</a><span class="port-badge" aria-label="ポート番号 8023" title="接続先の指定ポート">PORT 8023</span> <a class="status-link" aria-label="オーディオブック作成の状態を見る" href="https://192.168.68.221:8013/service-status.html?app=irodori-audiobook">状態を見る</a> <span class="note" data-observation-id="irodori-audiobook">観測時刻：未確認（遷移先で確認）</span></td>
               <td><a class="repo-link" href="https://github.com/besteffortnet/irodori-playground/blob/main/static/book.html" rel="noopener">besteffortnet/irodori-playground</a> <span class="note">Private</span></td>
-              <td><div class="desc-toggle-row"><span class="desc-title">概要</span><label class="switch" title="概要の表示切替"><input type="checkbox" class="desc-switch" aria-label="AudioBook作成の概要の表示切替"><span class="slider"></span></label></div><div class="desc-text" hidden>EPUBを取り込み、原稿と読み上げ音声を確認してオーディオブックを作成・ダウンロード。<span class="note">221:8023・共通CA HTTPS・信頼LAN限定。</span></div></td>
+              <td><div class="desc-toggle-row"><span class="desc-title">概要</span><label class="switch" title="概要の表示切替"><input type="checkbox" class="desc-switch" aria-label="オーディオブック作成の概要の表示切替"><span class="slider"></span></label></div><div class="desc-text" hidden>EPUBを取り込み、原稿と読み上げ音声を確認してオーディオブックを作成・ダウンロード。<span class="note">221:8023・共通CA HTTPS・信頼LAN限定。</span></div></td>
             </tr>
       </tbody></table></div>
     </details>
     <details class="app-group panel" data-group="other" open>
-      <summary>ツールアプリ <span class="group-count">14件</span></summary>
+      <summary>ツールアプリ <span class="group-count">13件</span></summary>
       <div class="table-wrap"><table aria-label="ツールアプリ"><thead><tr><th>#</th><th>アプリ（サービス）</th><th>GitHubリポジトリ</th><th>概要</th></tr></thead><tbody data-order-group="other" data-order-storage="other-b" data-order-from="other-a other">
             <tr class="app-card" id="satto-yomiage-entry">
               <td>27</td>
-              <td><a class="service-link" href="https://192.168.68.221:8027/" rel="noopener">さっと読み上げ</a><span class="port-badge" aria-label="ポート番号 8027" title="接続先の指定ポート">PORT 8027</span></td>
+              <td><a class="service-link" href="https://192.168.68.221:8027/" rel="noopener">さっと読み上げ</a><span class="port-badge" aria-label="ポート番号 8027" title="接続先の指定ポート">PORT 8027</span> <a class="status-link" aria-label="さっと読み上げの状態を見る" href="https://192.168.68.221:8013/service-status.html?app=satto-yomiage">状態を見る</a> <span class="note" data-observation-id="satto-yomiage">観測時刻：未確認（遷移先で確認）</span></td>
               <td><a class="repo-link" href="https://github.com/besteffortnet/satto-yomiage" rel="noopener">besteffortnet/satto-yomiage</a> <span class="note">Private</span></td>
               <td><div class="desc-toggle-row"><span class="desc-title">概要</span><label class="switch" title="概要の表示切替"><input type="checkbox" class="desc-switch" aria-label="さっと読み上げの概要の表示切替"><span class="slider"></span></label></div><div class="desc-text" hidden>文章やURLの記事を日本語で読み上げ。日本語のSiriを優先し、読み辞書・速度変更・約30秒の前後移動に対応。メモは利用中のブラウザに保存。<span class="note">221:8027・HTTPS・自宅LANから利用。2026-12-08にchatgpt.siteから移設。</span></div></td>
             </tr>
             <tr class="app-card" id="comic-translator-entry">
               <td>29</td>
-              <td><a class="service-link" href="https://192.168.68.221:8028/" rel="noopener">コミック翻訳</a><span class="port-badge" aria-label="ポート番号 8028" title="接続先の指定ポート">PORT 8028</span></td>
+              <td><a class="service-link" href="https://192.168.68.221:8028/" rel="noopener">コミック翻訳</a><span class="port-badge" aria-label="ポート番号 8028" title="接続先の指定ポート">PORT 8028</span> <a class="status-link" aria-label="コミック翻訳の状態を見る" href="https://192.168.68.221:8013/service-status.html?app=comic-translator">状態を見る</a> <span class="note" data-observation-id="comic-translator">観測時刻：未確認（遷移先で確認）</span></td>
               <td><a class="repo-link" href="https://github.com/besteffortnet/comic-translator" rel="noopener">besteffortnet/comic-translator</a> <span class="note">Private</span></td>
               <td><div class="desc-toggle-row"><span class="desc-title">概要</span><label class="switch" title="概要の表示切替"><input type="checkbox" class="desc-switch" aria-label="コミック翻訳の概要の表示切替"><span class="slider"></span></label></div><div class="desc-text" hidden>所有する英語コミック（ZIP・CBZ・PDF・EPUB）を日本語へ翻訳し、吹き出しへ訳文を埋め込み。翻訳エンジンは221のローカルLLM・Claude API・OpenAI APIから選択。<span class="note">221:8028・HTTPS・自宅LANから利用。</span></div></td>
             </tr>
             <tr class="app-card" id="image-refiner-entry">
               <td>30</td>
-              <td><a class="service-link" href="https://192.168.68.221:8029/" rel="noopener">画像リファイン</a><span class="port-badge" aria-label="ポート番号 8029" title="接続先の指定ポート">PORT 8029</span></td>
+              <td><a class="service-link" href="https://192.168.68.221:8029/" rel="noopener">画像リファイン</a><span class="port-badge" aria-label="ポート番号 8029" title="接続先の指定ポート">PORT 8029</span> <a class="status-link" aria-label="画像リファインの状態を見る" href="https://192.168.68.221:8013/service-status.html?app=image-refiner">状態を見る</a> <span class="note" data-observation-id="image-refiner">観測時刻：未確認（遷移先で確認）</span></td>
               <td><a class="repo-link" href="https://github.com/besteffortnet/image-refiner" rel="noopener">besteffortnet/image-refiner</a> <span class="note">Private</span></td>
               <td><div class="desc-toggle-row"><span class="desc-title">概要</span><label class="switch" title="概要の表示切替"><input type="checkbox" class="desc-switch" aria-label="画像リファインの概要の表示切替"><span class="slider"></span></label></div><div class="desc-text" hidden>写真・コミック（画像・フォルダ・ZIP・CBZ・RAR・PDF・EPUB）のウォーターマーク除去・ノイズ除去・アップスケール・文字の鮮明化を、元の絵・顔・文字を保ったまま実行。エンジンはローカル・サブスク・APIキーから選択。<span class="note">221:8029・HTTPS・自宅LANから利用。</span></div></td>
             </tr>
             <tr class="app-card" id="notebook-studio-entry">
               <td>31</td>
-              <td><a class="service-link" href="https://192.168.68.221:8030/" rel="noopener">ノートブック スタジオ</a><span class="port-badge" aria-label="ポート番号 8030" title="接続先の指定ポート">PORT 8030</span></td>
+              <td><a class="service-link" href="https://192.168.68.221:8030/" rel="noopener">ノートブック スタジオ</a><span class="port-badge" aria-label="ポート番号 8030" title="接続先の指定ポート">PORT 8030</span> <a class="status-link" aria-label="ノートブック スタジオの状態を見る" href="https://192.168.68.221:8013/service-status.html?app=notebook-studio">状態を見る</a> <span class="note" data-observation-id="notebook-studio">観測時刻：未確認（遷移先で確認）</span></td>
               <td><a class="repo-link" href="https://github.com/besteffortnet/notebook-studio" rel="noopener">besteffortnet/notebook-studio</a> <span class="note">Private</span></td>
               <td><div class="desc-toggle-row"><span class="desc-title">概要</span><label class="switch" title="概要の表示切替"><input type="checkbox" class="desc-switch" aria-label="ノートブック スタジオの概要の表示切替"><span class="slider"></span></label></div><div class="desc-text" hidden>Gemini Notebook（旧NotebookLM）へ音声解説・スライド作成を指示し、完成した成果物（m4a・PDF・PPTX）をダウンロード。既存ノートブックの選択と、PDF・URL・テキストからの新規作成に対応。<span class="note">221:8030・HTTPS・自宅LANから利用。</span></div></td>
             </tr>
             <tr class="app-card" id="site-tuner-entry">
               <td>32</td>
-              <td><a class="service-link" href="https://192.168.68.221:8031/" rel="noopener">サイト調整</a><span class="port-badge" aria-label="ポート番号 8031" title="接続先の指定ポート">PORT 8031</span></td>
+              <td><a class="service-link" href="https://192.168.68.221:8031/" rel="noopener">サイト調整</a><span class="port-badge" aria-label="ポート番号 8031" title="接続先の指定ポート">PORT 8031</span> <a class="status-link" aria-label="サイト調整の状態を見る" href="https://192.168.68.221:8013/service-status.html?app=site-tuner">状態を見る</a> <span class="note" data-observation-id="site-tuner">観測時刻：未確認（遷移先で確認）</span></td>
               <td><a class="repo-link" href="https://github.com/besteffortnet/site-tuner" rel="noopener">besteffortnet/site-tuner</a> <span class="note">Private</span></td>
               <td><div class="desc-toggle-row"><span class="desc-title">概要</span><label class="switch" title="概要の表示切替"><input type="checkbox" class="desc-switch" aria-label="サイト調整の概要の表示切替"><span class="slider"></span></label></div><div class="desc-text" hidden>各Web UIの設定画面にある「ことばで修正」の依頼を受け付け、直したい点を文章で書くとAIが対象アプリを修正します。既定のモデルは Claude Fable 5.2 で、Claude の他モデルや Codex も選べます。変更は記録して元に戻せます。<span class="note">221:8031・HTTPS・信頼済みLAN限定・利用者認証なし。依頼文と対象ソースは選んだモデルの提供元へ送信。</span></div></td>
             </tr>
@@ -1202,23 +1254,6 @@
                 </div>
               </td>
             </tr>
-            <tr class="app-card">
-              <td>10</td>
-              <td><a class="service-link" href="http://192.168.68.221:8002/playground.html">Qwen3-TTS Playground / Local Studio</a><span class="port-badge" aria-label="ポート番号 8002" title="接続先の指定ポート">PORT 8002</span> <a class="status-link" aria-label="Qwen3-TTS Playground / Local Studioの状態を見る" href="https://192.168.68.221:8013/service-status.html?app=qwen-tts">状態を見る</a> <span class="note" data-observation-id="qwen-tts">観測時刻：未確認（遷移先で確認）</span> <span class="note">停止中（11/14確認）</span></td>
-              <td><a class="repo-link" href="https://github.com/besteffortnet/qwen3-tts-mlx" rel="noopener">besteffortnet/qwen3-tts-mlx</a> <span class="note">Private</span></td>
-              <td>
-                <div class="desc-toggle-row">
-                  <span class="desc-title">概要</span>
-                  <label class="switch" title="概要の表示切替">
-                    <input type="checkbox" class="desc-switch" aria-label="概要の表示切替">
-                    <span class="slider"></span>
-                  </label>
-                </div>
-                <div class="desc-text" hidden>
-                  Ono_Anna固定・検証済み声色10種・読み方7種・品質診断付きQwen3-TTS WebUI（v1.0.0／改善50件）。
-                </div>
-              </td>
-            </tr>
             <tr class="app-card" id="webapp-common-entry">
               <td>14</td>
               <td><a class="service-link" href="https://192.168.68.221:8013/" rel="noopener">Webアプリ共通化</a><span class="port-badge" aria-label="ポート番号 8013" title="接続先の指定ポート">PORT 8013</span> <a class="status-link" aria-label="Webアプリ共通化の状態を見る" href="https://192.168.68.221:8013/service-status.html?app=webapp-common">状態を見る</a> <span class="note" data-observation-id="webapp-common">観測時刻：未確認（遷移先で確認）</span></td>
@@ -1236,13 +1271,13 @@
             </tr>
             <tr class="app-card">
               <td>23</td>
-              <td><a class="service-link" href="https://192.168.68.221:8023/" rel="noopener">Audiobook作成/TTSプレイグラウンド</a><span class="port-badge" aria-label="ポート番号 8023" title="接続先の指定ポート">PORT 8023</span></td>
+              <td><a class="service-link" href="https://192.168.68.221:8023/playground" rel="noopener">TTSプレイグラウンド</a><span class="port-badge" aria-label="ポート番号 8023" title="接続先の指定ポート">PORT 8023</span> <a class="status-link" aria-label="TTSプレイグラウンドの状態を見る" href="https://192.168.68.221:8013/service-status.html?app=irodori-playground">状態を見る</a> <span class="note" data-observation-id="irodori-playground">観測時刻：未確認（遷移先で確認）</span></td>
               <td><a class="repo-link" href="https://github.com/besteffortnet/irodori-playground" rel="noopener">besteffortnet/irodori-playground</a> <span class="note">Private</span></td>
-              <td><div class="desc-toggle-row"><span class="desc-title">概要</span><label class="switch" title="概要の表示切替"><input type="checkbox" class="desc-switch" aria-label="Audiobook作成/TTSプレイグラウンドの概要の表示切替"><span class="slider"></span></label></div><div class="desc-text" hidden>Irodori-TTS v5 / v4.1 Small（既定はv5、画面でv4.1も選択可）で、いろいろな声・朗読方法・感情表現をプリセットで試し聴きし、Siri・Gemini・OpenAIの声とも聞き比べるページ。221:8023・共通CA HTTPS・信頼LAN限定。</div></td>
+              <td><div class="desc-toggle-row"><span class="desc-title">概要</span><label class="switch" title="概要の表示切替"><input type="checkbox" class="desc-switch" aria-label="TTSプレイグラウンドの概要の表示切替"><span class="slider"></span></label></div><div class="desc-text" hidden>Irodori-TTS v5 / v4.1 Small（既定はv5、画面でv4.1も選択可）で、いろいろな声・朗読方法・感情表現をプリセットで試し聴きし、Siri・Gemini・OpenAIの声とも聞き比べるページ。221:8023・共通CA HTTPS・信頼LAN限定。</div></td>
             </tr>
             <tr class="app-card">
               <td>24</td>
-              <td><a class="service-link" href="https://192.168.68.221:8024/" rel="noopener">Video Studio 221</a><span class="port-badge" aria-label="ポート番号 8024" title="接続先の指定ポート">PORT 8024</span></td>
+              <td><a class="service-link" href="https://192.168.68.221:8024/" rel="noopener">Video Studio 221</a><span class="port-badge" aria-label="ポート番号 8024" title="接続先の指定ポート">PORT 8024</span> <a class="status-link" aria-label="Video Studio 221の状態を見る" href="https://192.168.68.221:8013/service-status.html?app=video-studio">状態を見る</a> <span class="note" data-observation-id="video-studio">観測時刻：未確認（遷移先で確認）</span></td>
               <td><a class="repo-link" href="https://github.com/besteffortnet/video-editor-221" rel="noopener">besteffortnet/video-editor-221</a> <span class="note">Private</span></td>
               <td><div class="desc-toggle-row"><span class="desc-title">概要</span><label class="switch" title="概要の表示切替"><input type="checkbox" class="desc-switch" aria-label="Video Studio 221の概要の表示切替"><span class="slider"></span></label></div><div class="desc-text" hidden>動画のプレビュー・トリム、字幕編集、Resolve自動字幕、YouTube向けMP4書き出し。<span class="note">221:8024・HTTPS・認証なし。自宅LANやTailscaleのサブネット経由で利用できます。</span></div></td>
             </tr>
@@ -1287,13 +1322,13 @@
             </tr>
             <tr class="app-card" id="agent-fleet-dashboard-entry">
               <td>28</td>
-              <td><a class="service-link" href="https://192.168.68.221:8026/" rel="noopener">AIエージェント稼働状況</a><span class="port-badge" aria-label="ポート番号 8026" title="接続先の指定ポート">PORT 8026</span></td>
+              <td><a class="service-link" href="https://192.168.68.221:8026/" rel="noopener">AIエージェント稼働状況</a><span class="port-badge" aria-label="ポート番号 8026" title="接続先の指定ポート">PORT 8026</span> <a class="status-link" aria-label="AIエージェント稼働状況の状態を見る" href="https://192.168.68.221:8013/service-status.html?app=agent-runtime-status">状態を見る</a> <span class="note" data-observation-id="agent-runtime-status">観測時刻：未確認（遷移先で確認）</span></td>
               <td><a class="repo-link" href="https://github.com/besteffortnet/agent-fleet-dashboard" rel="noopener">besteffortnet/agent-fleet-dashboard</a> <span class="note">Private</span></td>
               <td><div class="desc-toggle-row"><span class="desc-title">概要</span><label class="switch" title="概要の表示切替"><input type="checkbox" class="desc-switch" aria-label="AIエージェント稼働状況の概要の表示切替"><span class="slider"></span></label></div><div class="desc-text" hidden>4端末のChatGPT/Codex・Claude・agyについて、ログイン・稼働・エージェント間やツールの利用可否・自動アップデートの状況を一覧する読取専用画面。<span class="note">221:8026・HTTPS・自宅LANから利用。</span></div></td>
             </tr>
             <tr class="app-card" id="m4-backup-status-entry">
               <td>25</td>
-              <td><a class="service-link" href="https://192.168.68.221:8025/" rel="noopener">M4 バックアップ状況</a><span class="port-badge" aria-label="ポート番号 8025" title="接続先の指定ポート">PORT 8025</span> <a href="https://100.111.232.17:8025/" rel="noopener">Tailscale</a></td>
+              <td><a class="service-link" href="https://192.168.68.221:8025/" rel="noopener">M4 バックアップ状況</a><span class="port-badge" aria-label="ポート番号 8025" title="接続先の指定ポート">PORT 8025</span> <a href="https://100.111.232.17:8025/" rel="noopener">Tailscale</a> <a class="status-link" aria-label="M4 バックアップ状況の状態を見る" href="https://192.168.68.221:8013/service-status.html?app=backup-status">状態を見る</a> <span class="note" data-observation-id="backup-status">観測時刻：未確認（遷移先で確認）</span></td>
               <td><a class="repo-link" href="https://github.com/besteffortnet/backup-status-web" rel="noopener">besteffortnet/backup-status-web</a> <span class="note">Private</span></td>
               <td><div class="desc-toggle-row"><span class="desc-title">概要</span><label class="switch" title="概要の表示切替"><input type="checkbox" class="desc-switch" aria-label="M4 バックアップ状況の概要の表示切替"><span class="slider"></span></label></div><div class="desc-text" hidden>MBA230とGoogle Driveの保存状況・設定・失敗の記録を確認できます。Hubtermにログインすると、Google Driveの世代とファイルを選び、M4の新しいフォルダへ復元できます。<span class="note">221:8025・HTTPS・自宅LANとTailscaleから利用。</span></div></td>
             </tr>
@@ -1356,13 +1391,37 @@
       </tbody></table></div>
     </details>
 
+    <details class="app-group panel" data-group="stopped" data-fixed>
+      <summary>停止中 <span class="group-count">1件</span></summary>
+      <p class="note">ふだんは動かしていないアプリです。今の状態は「状態を見る」で確かめられます。</p>
+      <div class="table-wrap"><table aria-label="停止中"><thead><tr><th>#</th><th>アプリ（サービス）</th><th>GitHubリポジトリ</th><th>概要</th></tr></thead><tbody data-order-group="stopped" data-order-from="other-b other-a other">
+            <tr class="app-card">
+              <td>10</td>
+              <td><a class="service-link" href="http://192.168.68.221:8002/playground.html">Qwen3-TTS Playground / Local Studio</a><span class="port-badge" aria-label="ポート番号 8002" title="接続先の指定ポート">PORT 8002</span> <a class="status-link" aria-label="Qwen3-TTS Playground / Local Studioの状態を見る" href="https://192.168.68.221:8013/service-status.html?app=qwen-tts">状態を見る</a> <span class="note" data-observation-id="qwen-tts">観測時刻：未確認（遷移先で確認）</span></td>
+              <td><a class="repo-link" href="https://github.com/besteffortnet/qwen3-tts-mlx" rel="noopener">besteffortnet/qwen3-tts-mlx</a> <span class="note">Private</span></td>
+              <td>
+                <div class="desc-toggle-row">
+                  <span class="desc-title">概要</span>
+                  <label class="switch" title="概要の表示切替">
+                    <input type="checkbox" class="desc-switch" aria-label="概要の表示切替">
+                    <span class="slider"></span>
+                  </label>
+                </div>
+                <div class="desc-text" hidden>
+                  Ono_Anna固定・検証済み声色10種・読み方7種・品質診断付きQwen3-TTS WebUI（v1.0.0／改善50件）。
+                </div>
+              </td>
+            </tr>
+      </tbody></table></div>
+    </details>
+
     <footer>
       <ul class="footer-links">
         <li><a href="webui-releases.html">版履歴と復元方法</a></li>
         <li><a href="https://192.168.68.221:8013/scoreboard.html" rel="noopener">標準化の進捗</a></li>
         <li><a href="https://192.168.68.221:8013/service-status.html" rel="noopener">全体の稼働状況</a></li>
       </ul>
-      <p>最終更新: 2026-11-16</p>
+      <p>最終更新: 2026-12-22</p>
     </footer>
   </main>
   <script>
@@ -1427,8 +1486,8 @@
       });
     });
   </script>
-<script src="row-order.js?v=20"></script>
-<script src="observation-times.js?v=2026.11.04.10"></script>
+<script src="row-order.js?v=21"></script>
+<script src="observation-times.js?v=2026.12.22.3"></script>
 <script>
 /* 一覧の検索・絞り込み・概要の先出し。
    既存の並べ替え（row-order.js）と観測時刻（observation-times.js）の DOM 契約は変えず、
@@ -1447,6 +1506,8 @@
   const orderStatus = document.getElementById('order-status');
   const groups = Array.from(document.querySelectorAll('.app-group'));
   const DETAIL_KEY = 'webui.detail-all';
+  const searchInput = document.getElementById('app-search');
+  const state = {query: '', group: 'all'};
 
   const normalize = value => String(value || '').normalize('NFKC').toLowerCase().replace(/\s+/g, ' ').trim();
   const groupLabel = group => {
@@ -1456,14 +1517,6 @@
   const cardsOf = group => Array.from(group.querySelectorAll('tbody tr.app-card'));
 
   /* ---------- カードの補助表示 ---------- */
-  function leadOf(node) {
-    const copy = node.cloneNode(true);
-    copy.querySelectorAll('.note').forEach(note => note.remove());
-    const text = copy.textContent.replace(/\s+/g, ' ').trim();
-    const end = text.indexOf('。');
-    return end > 0 ? text.slice(0, end + 1) : text;
-  }
-
   const copyAll = document.getElementById('copy-all-links');
   const copyStatus = document.getElementById('copy-all-status');
   let feedbackTimer;
@@ -1548,25 +1601,95 @@
     }
 
     const text = descCell.querySelector('.desc-text');
-    if (text && !descCell.querySelector('.desc-lead')) {
-      const lead = leadOf(text);
-      if (lead) {
-        const paragraph = document.createElement('p');
-        paragraph.className = 'desc-lead';
-        paragraph.textContent = lead;
-        descCell.prepend(paragraph);
-      }
-    }
     const title = descCell.querySelector('.desc-title');
     if (title) title.textContent = '詳細';
     const toggle = descCell.querySelector('.desc-switch');
-    if (toggle) toggle.setAttribute('aria-label', name + 'の詳細の表示切替');
+    if (toggle) {
+      toggle.setAttribute('aria-label', name + 'の詳細の表示切替');
+      // 「詳細」の行のどこを押しても開けるようにする。
+      const line = document.createElement('label');
+      line.className = 'desc-switch-label';
+      const holder = toggle.parentElement, knob = document.createElement('span');
+      knob.className = 'switch';
+      knob.append(...holder.childNodes);
+      line.append(title, knob);
+      holder.replaceWith(line);
+      row.classList.add('compact-card');
+      row.classList.toggle('is-open', toggle.checked);
+      toggle.addEventListener('change', () => row.classList.toggle('is-open', toggle.checked));
+    }
 
     const port = row.querySelector('.port-badge');
     const repo = row.cells[2] ? row.cells[2].textContent : '';
     row._search = normalize([name, port ? port.textContent : '', repo, text ? text.textContent : '', label].join(' '));
     addCopyButton(row, name);
+    const star = favoriteButton(row.dataset.orderId, name);
+    cardStars.set(row, star);
+    appCell.append(star);
   }
+
+  /* ---------- よく使うアプリ（このブラウザに保存） ---------- */
+  const FAVORITES_KEY = 'webui.favorites.v1';
+  const favoritesBox = document.getElementById('favorites');
+  const favoritesList = document.getElementById('favorites-list');
+  const cardStars = new Map();
+  function loadFavorites() {
+    try {
+      const saved = JSON.parse(localStorage.getItem(FAVORITES_KEY));
+      return Array.isArray(saved) ? [...new Set(saved.filter(id => typeof id === 'string'))].slice(0, 100) : [];
+    } catch (_) { return []; }
+  }
+  let favorites = loadFavorites();
+
+  function favoriteButton(id, name) {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'favorite-toggle';
+    button.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3.5 2.6 5.4 5.9.8-4.3 4.1 1 5.9-5.2-2.8-5.2 2.8 1-5.9L3.5 9.7l5.9-.8z"></path></svg>';
+    button.addEventListener('click', () => toggleFavorite(id, name));
+    return button;
+  }
+
+  function toggleFavorite(id, name) {
+    favorites = loadFavorites(); // 別のタブで変えた分を消さない。
+    const on = !favorites.includes(id);
+    favorites = on ? [...favorites, id] : favorites.filter(item => item !== id);
+    let message = name + (on ? 'を「よく使うアプリ」に固定しました。' : 'を「よく使うアプリ」から外しました。');
+    try { localStorage.setItem(FAVORITES_KEY, JSON.stringify(favorites)); }
+    catch (_) { message += 'このブラウザでは保存できないため、再読込で元に戻ります。'; }
+    renderFavorites();
+    if (orderStatus) orderStatus.textContent = message;
+  }
+
+  function renderFavorites() {
+    const rows = new Map(groups.flatMap(cardsOf).map(row => [row.dataset.orderId, row]));
+    favoritesList.replaceChildren(...favorites.filter(id => rows.has(id)).map(id => {
+      const service = rows.get(id).querySelector('.service-link');
+      const item = document.createElement('li'), link = document.createElement('a');
+      const name = service.textContent.trim();
+      link.href = service.href;
+      link.rel = 'noopener';
+      link.textContent = name;
+      const remove = favoriteButton(id, name);
+      remove.setAttribute('aria-pressed', 'true');
+      remove.setAttribute('aria-label', name + 'を「よく使うアプリ」から外す');
+      item.append(link, remove);
+      return item;
+    }));
+    cardStars.forEach((button, row) => {
+      button.setAttribute('aria-pressed', String(favorites.includes(row.dataset.orderId)));
+      button.setAttribute('aria-label', row.querySelector('.service-link').textContent.trim() + 'を「よく使うアプリ」に固定');
+    });
+    showFavorites();
+  }
+
+  // 検索・絞り込みの間は、結果がすぐ見えるよう「よく使うアプリ」を隠す。
+  function showFavorites() {
+    favoritesBox.hidden = favoritesList.children.length === 0 || normalize(state.query) !== '' || state.group !== 'all';
+  }
+  window.addEventListener('storage', event => {
+    if (event.key === FAVORITES_KEY || event.key === null) { favorites = loadFavorites(); renderFavorites(); }
+  });
 
   groups.forEach(group => {
     const label = groupLabel(group);
@@ -1574,7 +1697,6 @@
   });
 
   /* ---------- 絞り込み ---------- */
-  const state = {query: '', group: 'all'};
   const chips = new Map();
 
   function addChip(id, label) {
@@ -1600,11 +1722,12 @@
     chips.set(id, {button, count});
   }
   addChip('all', 'すべて');
-  groups.forEach(group => addChip(group.dataset.group, groupLabel(group)));
+  // 「停止中」は常に一番下に置き、上部の分類には出さない。
+  groups.filter(group => !('fixed' in group.dataset)).forEach(group => addChip(group.dataset.group, groupLabel(group)));
   // 大項目を並べ替えたら、上部の分類と一括コピーの順もそろえる。
   document.addEventListener('webui:group-order', () => {
     groups.splice(0, groups.length, ...document.querySelectorAll('.app-group'));
-    groups.forEach(group => chipList.append(chips.get(group.dataset.group).button.parentElement));
+    groups.forEach(group => { const chip = chips.get(group.dataset.group); if (chip) chipList.append(chip.button.parentElement); });
   });
 
   function matches(row, terms) {
@@ -1636,8 +1759,8 @@
 
       const count = group.querySelector('.group-count');
       if (count) {
-        if (!count.dataset.original) count.dataset.original = count.textContent;
-        count.textContent = filtering ? groupShown + '/' + cards.length + '件' : count.dataset.original;
+        // 見出しの件数は、いつも実際の行数から出す。
+        count.textContent = (filtering ? groupShown + '/' : '') + cards.length + '件';
       }
       // 検索で閉じたグループに該当が出たときだけ一時的に開き、解除時に元へ戻す。
       if (filtering && groupShown > 0 && !group.open) {
@@ -1654,6 +1777,8 @@
     chips.get('all').count.textContent = String(total);
     chips.forEach((chip, id) => chip.button.setAttribute('aria-pressed', String(id === state.group)));
     clearButton.hidden = state.query === '';
+    if (searchInput.value !== state.query) searchInput.value = state.query;
+    showFavorites();
     emptyState.hidden = shown !== 0;
     statusNode.textContent = filtering
       ? total + '件中 ' + shown + '件を表示'
@@ -1675,7 +1800,8 @@
     syncUrl();
   }
 
-  clearButton.addEventListener('click', () => setState({query: ''}));
+  clearButton.addEventListener('click', () => { setState({query: ''}); searchInput.focus(); });
+  searchInput.addEventListener('input', () => setState({query: searchInput.value}));
   emptyReset.addEventListener('click', () => { setState({query: '', group: 'all'}); chips.get('all').button.focus(); });
 
   // 検索語で一覧が欠けている間は、保存順を壊さないよう並べ替えを止める。
@@ -1725,6 +1851,7 @@
   syncDetailAll();
 
   /* ---------- 初期表示 ---------- */
+  renderFavorites();
   const params = new URLSearchParams(location.search);
   const initialGroup = params.get('g');
   setState({

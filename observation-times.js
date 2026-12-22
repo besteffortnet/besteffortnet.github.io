@@ -28,6 +28,7 @@
       const text = (compact ? (stale ? '前回：' : '観測：') : (stale ? '前回の観測：' : '観測時刻：')) +
         new Date(time).toLocaleString('ja-JP');
       if (node.textContent !== text) node.textContent = text;
+      node.dataset.observed = 'true'; // 観測できた行だけ、閉じたカードにも時刻を出す。
       displayed++;
       if (stale) hasStale = true;
       if (!stale) nextChange = Math.min(nextChange, time + staleAfter + 1);

@@ -35,20 +35,10 @@ class ObservationMappingTests(unittest.TestCase):
         html = (ROOT / 'webui-apps.html').read_text(encoding='utf-8')
         result = audit_directory(html)
         self.assertEqual(result['errors'], [])
-        self.assertEqual(result['linked_observations'], 21)
+        self.assertEqual(result['linked_observations'], 31)
         self.assertCountEqual(
             [card['repository'] for card in result['cards_without_observation']],
-            ['https://github.com/besteffortnet/lan-direct-transfer',
-             'https://github.com/besteffortnet/irodori-playground',
-             'https://github.com/besteffortnet/irodori-playground/blob/main/static/book.html',
-             'https://github.com/besteffortnet/video-editor-221',
-             'https://github.com/besteffortnet/backup-status-web',
-             'https://github.com/besteffortnet/agent-fleet-dashboard',
-             'https://github.com/besteffortnet/satto-yomiage',
-             'https://github.com/besteffortnet/comic-translator',
-             'https://github.com/besteffortnet/image-refiner',
-             'https://github.com/besteffortnet/notebook-studio',
-             'https://github.com/besteffortnet/site-tuner'],
+            ['https://github.com/besteffortnet/lan-direct-transfer'],
         )
         parser = DirectoryParser()
         parser.feed(html)
