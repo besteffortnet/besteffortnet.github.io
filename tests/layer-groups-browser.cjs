@@ -83,6 +83,9 @@ const legacyKey = 'webui.row-order.v2.other';
             await page.mouse.move(source.x + source.width / 2, source.y + source.height / 2);
             await page.mouse.down();
             await page.mouse.move(target.x + target.width / 2, target.y + target.height / 2, {steps: 10});
+            // 途中で通ったモニタが1段ひろがるので、ずれた分だけ追いかける。
+            const now = await links(groupC).first().boundingBox();
+            await page.mouse.move(now.x + now.width / 2, now.y + now.height / 2, {steps: 10});
             await page.mouse.up();
             // 別の大項目へ離すと、そこへ移る。
             const moved = tools[0]; // 逆順にしてあるので、一番後ろは最初のアプリ。
