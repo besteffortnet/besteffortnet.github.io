@@ -905,6 +905,24 @@
       border-radius: 8px;
     }
 
+    /* アプリの移動先になっている大項目。閉じていても、見出しへ落とせる。 */
+    .app-group.drop-target > summary { color: var(--accent); border-bottom-color: var(--accent); }
+    .app-group.drop-target:not([open]) > summary { background: var(--accent-soft); border-radius: 10px; outline: 2px dashed var(--accent); outline-offset: -2px; }
+    .app-group.drop-target:not([open]) > summary::after { content: "ここへ移す"; margin-left: auto; padding-right: 12px; font-size: .8rem; }
+    tbody[data-empty]::before {
+      content: "アプリはありません。ここへドラッグで移せます。";
+      grid-column: 1 / -1;
+      padding: 22px 12px;
+      color: var(--muted);
+      font-size: .85rem;
+      text-align: center;
+      border: 1px dashed var(--line-strong);
+      border-radius: 12px;
+    }
+    /* 移動中は大項目の高さを保つため、余った高さでカードを伸ばさない。 */
+    .ordering { overflow-anchor: none; }
+    .ordering tbody { align-content: start; }
+
     /* マウスについていくドラッグ中カード */
     .row-dragging {
       outline: 2px solid var(--accent) !important;
@@ -952,13 +970,13 @@
         </summary>
         <div class="help-content">
           <p>アイコンは左から、共通化・観測時刻・隙間追加・初期順・使い方です。</p>
-          <p>アプリは各グループ内で、大項目（教材・本棚など）は見出し左端のつまみで、ドラッグして並べ替えます。どちらも選んで Alt＋↑／↓ でも動かせます。順序はこのブラウザに保存されます。隙間は「ツールアプリ」に追加されます。</p>
+          <p>アプリは名前をドラッグして並べ替えます。別の大項目（教材・本棚など）へも移せて、閉じている大項目には見出しの上で離すと入ります。大項目そのものは、見出し左端のつまみで並べ替えます。どちらも選んで Alt＋↑／↓ でも動かせます。並びと移動先はこのブラウザに保存され、「初期順」で元に戻ります。隙間は「ツールアプリ」に追加されます。</p>
           <p>カードの☆を押すと、そのアプリを一番上の「よく使うアプリ」に固定します。ポート番号とリポジトリは「詳細」にあります。</p>
           <p>ポートはリンク先の接続ポートです。HTTPS 443はURLの標準ポートで、サービス内部のポートとは限りません。</p>
           <p>観測時刻の取得にはLAN接続と証明書の信頼が必要です。</p>
         </div>
       </details>
-    <a class="version-link" href="webui-releases.html" aria-label="バージョン履歴と復元方法を開く">v2026.12.23.1</a>
+    <a class="version-link" href="webui-releases.html" aria-label="バージョン履歴と復元方法を開く">v2026.12.23.2</a>
     <button type="button" id="theme-toggle" class="theme-toggle" aria-label="ダークモードに切り替え" title="ダークモードに切り替え">
           <svg class="icon-sun" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
             <circle cx="12" cy="12" r="4"></circle>
@@ -1010,7 +1028,7 @@
   </script>
   <main>
     <p id="observation-help" class="visually-hidden">観測時刻の取得にはLANへの接続と証明書の信頼が必要です。</p>
-    <p id="order-help" class="visually-hidden">ドラッグ、またはフォーカスして Alt と上下矢印キーで並べ替えます。順序はこのブラウザに保存されます。</p>
+    <p id="order-help" class="visually-hidden">ドラッグ、またはフォーカスして Alt と上下矢印キーで並べ替えます。アプリは、大項目の端でさらに動かすと隣の大項目へ移ります。順序はこのブラウザに保存されます。</p>
     <p id="observation-times-result" class="feedback" role="status" aria-live="polite"></p>
     <template id="copy-app-links-template">
       <button type="button" class="copy-app-links" title="サービスとGitHubのURLをコピー">
@@ -1491,7 +1509,7 @@
       });
     });
   </script>
-<script src="row-order.js?v=21"></script>
+<script src="row-order.js?v=22"></script>
 <script src="observation-times.js?v=2026.12.23.1"></script>
 <script>
 /* 一覧の検索・絞り込み・概要の先出し。
@@ -1604,7 +1622,7 @@
     }
   }
 
-  function enhanceCard(row, label) {
+  function enhanceCard(row) {
     const appCell = row.cells[1];
     const descCell = row.cells[row.cells.length - 1];
     const name = (row.querySelector('.service-link') || {}).textContent || '';
@@ -1641,7 +1659,7 @@
 
     const port = row.querySelector('.port-badge');
     const repo = row.cells[2] ? row.cells[2].textContent : '';
-    row._search = normalize([name, port ? port.textContent : '', repo, text ? text.textContent : '', label].join(' '));
+    row._search = normalize([name, port ? port.textContent : '', repo, text ? text.textContent : ''].join(' '));
     addCopyButton(row, name);
     const star = favoriteButton(row.dataset.orderId, name);
     cardStars.set(row, star);
@@ -1712,8 +1730,7 @@
   });
 
   groups.forEach(group => {
-    const label = groupLabel(group);
-    cardsOf(group).forEach(row => enhanceCard(row, label));
+    cardsOf(group).forEach(enhanceCard);
   });
 
   /* ---------- 絞り込み ---------- */
@@ -1750,8 +1767,12 @@
     groups.forEach(group => { const chip = chips.get(group.dataset.group); if (chip) chipList.append(chip.button.parentElement); });
   });
 
-  function matches(row, terms) {
-    return terms.every(term => row._search.includes(term));
+  // アプリを別の大項目へ移したら、件数と検索の対象をそろえる。
+  document.addEventListener('webui:row-group', () => apply());
+
+  // 大項目名は今いる場所で照合する。
+  function matches(row, terms, label) {
+    return terms.every(term => row._search.includes(term) || label.includes(term));
   }
 
   function apply() {
@@ -1762,10 +1783,10 @@
 
     groups.forEach(group => {
       const inGroup = state.group === 'all' || state.group === group.dataset.group;
-      const cards = cardsOf(group);
+      const cards = cardsOf(group), label = normalize(groupLabel(group));
       let groupShown = 0;
       cards.forEach(row => {
-        const hit = matches(row, terms);
+        const hit = matches(row, terms, label);
         const visible = hit && inGroup;
         row.classList.toggle('is-filtered-out', !visible);
         if (visible) groupShown++;
