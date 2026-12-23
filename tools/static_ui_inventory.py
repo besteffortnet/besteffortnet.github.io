@@ -29,7 +29,7 @@ HTML_SIZE_EXCEPTIONS = {
     ('miniui', 'http://192.168.68.221:8000/extensions/miniui/index.html'): 2 * MAX_HTML,
 }
 ALLOWED_ORIGINS = frozenset(
-    [('http', '192.168.68.221', port) for port in (3000, 8000, 8002, 8006, 8008, 8012)] +
+    [('http', '192.168.68.221', port) for port in (3000, 8000, 8006, 8008, 8012)] +
     [('https', '192.168.68.221', port) for port in
      (8004, 8007, 8009, 8010, 8011, 8013, 8014, 8015, 8016, 8017, 8018, 8019)] +
     [('https', host, 443) for host in

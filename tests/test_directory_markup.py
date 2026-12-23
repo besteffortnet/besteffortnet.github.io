@@ -28,9 +28,10 @@ class DirectoryMarkupTest(unittest.TestCase):
 
     def test_service_names_and_links_are_distinct(self):
         services = re.findall(r'class="service-link" href="([^"]+)"[^>]*>([^<]+)</a>', HTML)
-        self.assertEqual(len(services), 31)
-        self.assertEqual(len({url for url, _ in services}), 31)
-        self.assertEqual(len({name for _, name in services}), 31)
+        self.assertEqual(len(services), 30)
+        self.assertEqual(len({url for url, _ in services}), 30)
+        self.assertEqual(len({name for _, name in services}), 30)
+        self.assertNotRegex(HTML, r'(?i)qwen')
         self.assertEqual(dict(services)['https://192.168.68.221:8023/playground'], 'TTSプレイグラウンド')
 
 

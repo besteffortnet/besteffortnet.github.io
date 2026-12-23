@@ -120,7 +120,7 @@ const GROUPS = ['study', 'library', 'other', 'monitor', 'layer-c', 'stopped'];
 
         const start = await names();
         const doors = await opened();
-        assert.deepEqual(await counts(), [3, 8, 13, 3, 3, 1]);
+        assert.deepEqual(await counts(), [3, 8, 13, 3, 3, 0]);
 
         // 開いている大項目の途中へ。
         const [first] = start.study;
@@ -130,8 +130,8 @@ const GROUPS = ['study', 'library', 'other', 'monitor', 'layer-c', 'stopped'];
         assert.deepEqual(now.library.filter(name => name !== first), start.library, label);
         assert(now.library.indexOf(first) > 0 && now.library.indexOf(first) < start.library.length, `${label}: ${now.library}`);
         assert.equal(await status(), `「${first}」を「本棚」へ移しました。`);
-        assert.deepEqual(await counts(), [2, 9, 13, 3, 3, 1]);
-        assert.deepEqual(await chips(), [31, 2, 9, 13, 3, 3]);
+        assert.deepEqual(await counts(), [2, 9, 13, 3, 3, 0]);
+        assert.deepEqual(await chips(), [30, 2, 9, 13, 3, 3]);
 
         // 閉じている大項目の見出しへ。閉じたまま、一番後ろに入る。
         const [watch, ...rest] = start.monitor;
@@ -145,8 +145,8 @@ const GROUPS = ['study', 'library', 'other', 'monitor', 'layer-c', 'stopped'];
         const saved = now;
         await page.reload();
         assert.deepEqual(await names(), saved, label);
-        assert.deepEqual(await counts(), [2, 9, 13, 2, 4, 1]);
-        assert.deepEqual(await chips(), [31, 2, 9, 13, 2, 4]);
+        assert.deepEqual(await counts(), [2, 9, 13, 2, 4, 0]);
+        assert.deepEqual(await chips(), [30, 2, 9, 13, 2, 4]);
         assert.deepEqual(await opened(), doors);
 
         // 空にした大項目へ戻す。
@@ -162,13 +162,15 @@ const GROUPS = ['study', 'library', 'other', 'monitor', 'layer-c', 'stopped'];
         assert.deepEqual(await names(), before, label);
         assert.equal(await status(), '移動を取り消しました。');
 
-        // 一番下の「停止中」から一番上の教材へ。画面の端で待つと、離れた大項目まで届く。
+        // 閉じていて空の「停止中」へ入れ、そこから一番上の教材へ。画面の端で待つと、離れた大項目まで届く。
+        const far = start.other[1];
+        await carry(far, {group: 'stopped'});
+        assert.deepEqual((await names()).stopped, [far], label);
         await page.locator('.app-group[data-group="stopped"] > summary').evaluate(el => el.click());
-        await carry(start.stopped[0], {group: 'study', name: start.study[1]}, {shot: 'move-far'});
-        assert((await names()).study.includes(start.stopped[0]), label);
+        await carry(far, {group: 'study', name: start.study[1]}, {shot: 'move-far'});
+        assert((await names()).study.includes(far), label);
+        assert.deepEqual((await names()).stopped, [], label);
         await page.locator('.app-group[data-group="stopped"] > summary').evaluate(el => el.click());
-        await carry(start.stopped[0], {group: 'stopped'});
-        assert.deepEqual((await names()).stopped, start.stopped, label);
 
         // 移した先でも、詳細の開閉・リンク・同じ大項目の中の並べ替えが動く。
         const row = page.locator('tr.app-card').filter({has: page.locator('.service-link', {hasText: first})}).first();
@@ -192,7 +194,7 @@ const GROUPS = ['study', 'library', 'other', 'monitor', 'layer-c', 'stopped'];
         // 初期順に戻すと、全部のアプリが元の大項目へ戻る。
         await page.locator('#reset-order').evaluate(button => button.click());
         assert.deepEqual(await names(), start, label);
-        assert.deepEqual(await counts(), [3, 8, 13, 3, 3, 1]);
+        assert.deepEqual(await counts(), [3, 8, 13, 3, 3, 0]);
         await page.reload();
         assert.deepEqual(await names(), start, label);
         assert.equal(await page.locator('#reset-order').isDisabled(), true);
