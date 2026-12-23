@@ -14,6 +14,7 @@
         "webui-release-history.json",
         "tests/directory-page.test.cjs",
         "tests/group-order-browser.cjs",
+        "tests/layer-groups-browser.cjs",
         "tests/row-move-browser.cjs"
       ]
     },
