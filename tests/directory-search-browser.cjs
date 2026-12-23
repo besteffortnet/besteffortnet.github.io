@@ -42,10 +42,10 @@ const orderKey = 'webui.row-order.v2.library';
           assert.equal(await status.textContent(), '全31件を表示');
           assert.equal(await chip('all').getAttribute('aria-pressed'), 'true');
           assert.deepEqual(await page.locator('#group-chips .chip-label').allTextContents(), ['すべて', '教材', '本棚', 'ツールアプリ', 'モニタ', '外部サイト']);
-          assert.deepEqual(await page.locator('#group-chips .chip-count').allTextContents(), ['31', '3', '8', '14', '3', '3']);
+          assert.deepEqual(await page.locator('#group-chips .chip-count').allTextContents(), ['31', '3', '8', '13', '3', '3']);
 
           const clipboardButton = page.locator('.theme-bar #copy-all-links');
-          assert.equal(await page.locator('input[type=search]').count(), 0);
+          assert.equal(await page.locator('#app-search').evaluate(el => parseFloat(getComputedStyle(el).fontSize) >= 16 && el.getBoundingClientRect().height >= 44), true);
           const expected = await page.locator('tbody tr.app-card').evaluateAll(rows => rows.map(row => [
             row.querySelector('.service-link').textContent.trim(),
             ...Array.from(row.querySelectorAll('.service-link, .alternate-service-link'), a => 'サービスURL: ' + a.href),
@@ -77,9 +77,17 @@ const orderKey = 'webui.row-order.v2.library';
           assert.match(await page.locator('#copy-all-status').textContent(), /31件/);
           await chip('all').click();
 
-          // カード: 先頭の一文、詳細トグル、メタ行（状態リンクと観測時刻）が揃っている。
+          // カード: 閉じている間はアプリ名と状態だけ。ポート番号とリポジトリは詳細に入れる。
           const toeic = page.locator('tbody tr.app-card').filter({hasText: 'TOEIC Study'});
-          assert.match(await toeic.locator('.desc-lead').textContent(), /^本人提供の公式問題集で学ぶ個人用サイト。$/);
+          assert.equal(await toeic.locator('.status-link').isVisible(), true);
+          assert.equal(await toeic.locator('.port-badge').isVisible(), false);
+          assert.equal(await toeic.locator('.repo-link').isVisible(), false);
+          // コピーは詳細を閉じたまま押せる。状態リンクと同じ行の右隣に置く。
+          assert.equal(await toeic.locator('.status-link + .copy-app-links').isVisible(), true);
+          const [statusBox, copyBox] = await Promise.all(['.status-link', '.copy-app-links'].map(s => toeic.locator(s).boundingBox()));
+          assert.ok(copyBox.x >= statusBox.x + statusBox.width && copyBox.y < statusBox.y + statusBox.height, 'コピーは状態リンクの右隣');
+          assert.equal(await page.locator('tr.app-card td:nth-child(3) .copy-app-links').count(), 0);
+          assert.equal(await page.locator('tr.app-card .card-meta .copy-app-links').count(), await page.locator('tr.app-card').count());
           assert.equal(await toeic.locator('.desc-title').textContent(), '詳細');
           assert.equal(await toeic.locator('.card-meta .status-link').count(), 1);
           assert.equal(await toeic.locator('.card-meta [data-observation-id="toeic"]').count(), 1);
@@ -87,7 +95,7 @@ const orderKey = 'webui.row-order.v2.library';
           const studio = page.locator('tbody[data-order-group="other"] tr.app-card').filter({hasText: 'Video Studio 221'});
           assert.equal(await studio.count(), 1);
           assert.equal(await studio.locator('.service-link').getAttribute('href'), 'https://192.168.68.221:8024/');
-          assert.equal(await studio.locator('.port-badge').innerText(), 'PORT 8024');
+          assert.equal(await studio.locator('.port-badge').textContent(), 'PORT 8024');
           await openQuery('8024');
           assert.equal(await visibleCards(), 1);
           assert.equal(await studio.isVisible(), true);
@@ -103,11 +111,11 @@ const orderKey = 'webui.row-order.v2.library';
           const columns = await page.locator('.app-group[open] tbody').first().evaluate(el => getComputedStyle(el).gridTemplateColumns.split(' ').length);
           assert.equal(columns, width <= 800 ? 2 : 3);
           assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth + 1), true);
-          // 二列化しても停止中表示、ローカル接続ポート、グループと検索を保持する。
-          const comic = page.locator('tbody tr.app-card').filter({hasText: 'Comic Shelf'});
-          assert.match(await comic.innerText(), /停止中（11\/14確認）/);
+          // 固定の停止表示は無く、停止中のアプリは一番下の大項目にまとまる。
+          assert.doesNotMatch(await page.locator('main').textContent(), /11\/14確認/);
+          assert.equal(await page.locator('.app-group').last().getAttribute('data-group'), 'stopped');
           const ldt = page.locator('tbody tr.app-card').filter({hasText: 'LAN間ファイル移動'});
-          assert.match(await ldt.innerText(), /LOCAL 8401/);
+          assert.match(await ldt.textContent(), /LOCAL 8401/);
           for (const card of await page.locator('.app-group[open] tbody tr.app-card:not(.is-filtered-out)').all()) {
             const box = await card.boundingBox();
             assert(box && box.x >= -1 && box.x + box.width <= width + 1, 'カードが画面外に出ています');
@@ -129,7 +137,7 @@ const orderKey = 'webui.row-order.v2.library';
           assert.equal(await external.evaluate(el => el.open), true);
           assert.equal(await storedGroup('layer-c'), null);
           await page.locator('#clear-query').click();
-          assert.equal(await page.locator('#app-search').count(), 0);
+          assert.equal(await page.locator('#app-search').inputValue(), '');
           assert.equal(await external.evaluate(el => el.open), false);
           assert.equal(await storedGroup('layer-c'), null);
           assert.equal(await visibleCards(), 31);

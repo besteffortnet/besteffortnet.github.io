@@ -29,7 +29,7 @@ const shots = process.env.SCREENSHOT_DIR;
         page.on('pageerror', error => errors.push(error.message));
         await page.goto(origin + '/webui-apps.html');
         const label = `${name} ${width}×${height}`;
-        const order = () => page.locator('.app-group').evaluateAll(groups => groups.map(group => group.dataset.group));
+        const order = () => page.locator('.app-group:not([data-fixed])').evaluateAll(groups => groups.map(group => group.dataset.group));
         const chipOrder = () => page.locator('#group-chips .chip').evaluateAll(chips => chips.slice(1).map(chip => chip.dataset.group));
         const opened = () => page.locator('.app-group').evaluateAll(groups => Object.fromEntries(groups.map(group => [group.dataset.group, group.open])));
         const heading = id => page.locator(`.app-group[data-group="${id}"] > summary`);
@@ -81,12 +81,12 @@ const shots = process.env.SCREENSHOT_DIR;
         // 並びと件数。見出しのつまみは指で押せる大きさがある。
         assert.deepEqual(await order(), initial);
         assert.deepEqual(await page.locator('.app-group > summary').evaluateAll(items => items.map(item => item.textContent.trim().replace(/\s+/g, ' '))),
-          ['教材 3件', '本棚 8件', 'ツールアプリ 14件', 'モニタ 3件', '外部サイト 3件']);
+          ['教材 3件', '本棚 8件', 'ツールアプリ 13件', 'モニタ 3件', '外部サイト 3件', '停止中 1件']);
         assert.deepEqual(await page.locator('[data-group="monitor"] .service-link').allTextContents(), ['AIタスクモニタ', 'AIエージェント稼働状況', 'M4 バックアップ状況']);
         for (const id of initial) { const box = await grip(id).boundingBox(); assert(box.width >= 44 && box.height >= 44); }
         const before = await opened();
         // つまみは、開いていても閉じていても常に見出しの左端（内側の余白 2px）にあり、開閉の印や分類名と重ならない。
-        const gripLeft = () => page.locator('.app-group > summary').evaluateAll(items => items.map(item => {
+        const gripLeft = () => page.locator('.app-group:not([data-fixed]) > summary').evaluateAll(items => items.map(item => {
           const range = document.createRange();
           range.selectNodeContents(item.firstChild);
           const box = item.getBoundingClientRect(), hold = item.querySelector('.group-grip').getBoundingClientRect(), dots = item.querySelector('.group-grip svg').getBoundingClientRect();
@@ -204,7 +204,7 @@ const shots = process.env.SCREENSHOT_DIR;
           const last = [...bar.querySelectorAll('button, a')].filter(el => el.offsetParent).map(el => el.getBoundingClientRect().right);
           const labels = [...bar.querySelectorAll('.chip')].map(el => [el.scrollHeight - el.clientHeight, el.scrollWidth - el.clientWidth]).flat();
           return {overlap: boxes.some((box, i) => i && box.left < boxes[i - 1].right - 1), right: Math.max(...last), client: document.documentElement.clientWidth,
-            grip: Math.max(...[...document.querySelectorAll('.app-group > summary')].map(item => Math.abs(item.querySelector('.group-grip svg').getBoundingClientRect().left - item.getBoundingClientRect().left))),
+            grip: Math.max(...[...document.querySelectorAll('.app-group:not([data-fixed]) > summary')].map(item => Math.abs(item.querySelector('.group-grip svg').getBoundingClientRect().left - item.getBoundingClientRect().left))),
             bar: bar.offsetHeight, chip: Math.max(...boxes.slice(1, -1).map(box => box.height)), spill: Math.max(...labels)};
         });
         if (result.overlap || result.right > result.client || result.bar > 60 || result.chip > 46 || result.spill > 1 || result.grip > 2.5) bad.push([width, JSON.stringify(result)]);
