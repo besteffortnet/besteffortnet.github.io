@@ -2,6 +2,23 @@
   "schema": 1,
   "versions": [
     {
+      "version": "2026.12.23.2",
+      "ref": "webui-apps-v2026.12.23.2",
+      "timestamp": "2026-12-23T09:38:00+09:00",
+      "actor": "Claude",
+      "candidate": true,
+      "summary": "アプリを別の大項目（教材・本棚・ツールアプリ・モニタ・外部サイト・停止中）へドラッグで移せるようにする。閉じている大項目や空の大項目にも入れられ、画面の端では離れた大項目までスクロールする。キーボードでは大項目の端で Alt＋↑／↓ を押すと隣へ移る。移動先と順序はこのブラウザに保存し、「初期順に戻す」で元の大項目へ戻す。これまでの並び順はそのまま引き継ぐ。",
+      "files": [
+        "webui-apps.html",
+        "row-order.js",
+        "webui-release-history.json",
+        "tests/directory-page.test.cjs",
+        "tests/group-order-browser.cjs",
+        "tests/layer-groups-browser.cjs",
+        "tests/row-move-browser.cjs"
+      ]
+    },
+    {
       "version": "2026.12.23.1",
       "ref": "webui-apps-v2026.12.23.1",
       "timestamp": "2026-12-23T00:28:17+09:00",

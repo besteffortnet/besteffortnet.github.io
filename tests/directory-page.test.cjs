@@ -146,3 +146,126 @@ test('観測できた行だけ、閉じたカードにも時刻を出す', async
   assert.equal(page.$('[data-observation-id="site-tuner"]').dataset.observed, 'true');
   assert.equal(page.$('[data-observation-id="toeic"]').dataset.observed, undefined);
 });
+
+const alt = (page, name, key, times = 1) => {
+  const handle = page.card(name).querySelector('.service-link');
+  for (let i = 0; i < times; i++) handle.dispatchEvent(makeEvent('keydown', {bubbles: true, key, altKey: true}));
+};
+const names = (page, group) => page.$$(`[data-order-group="${group}"] .service-link`).map(link => link.textContent.trim());
+const counts = page => page.$$('#group-chips .chip-count').map(el => el.textContent);
+const saved = page => Object.fromEntries(page.store);
+
+test('アプリを隣の大項目へ移すと、件数・分類・検索がそろい、読み込み直しても残る', () => {
+  const page = open();
+  const study = names(page, 'study'), library = names(page, 'library');
+  const name = study.at(-1);
+  alt(page, name, 'ArrowDown');
+  assert.deepEqual(names(page, 'study'), study.slice(0, -1));
+  assert.deepEqual(names(page, 'library'), [name, ...library]);
+  assert.deepEqual(counts(page), ['31', '2', '9', '13', '3', '3']);
+  assert.equal(page.$('[data-group="library"] .group-count').textContent, '9件');
+  assert.equal(page.$('#order-status').textContent, `「${name}」を「本棚」へ移しました。`);
+  assert.equal(page.$('#reset-order').disabled, false);
+  alt(page, name, 'ArrowDown');
+  assert.deepEqual(names(page, 'library').slice(0, 2), [library[0], name]);
+
+  const again = open({storage: saved(page)});
+  assert.deepEqual(names(again, 'study'), study.slice(0, -1));
+  assert.deepEqual(names(again, 'library'), names(page, 'library'));
+  assert.deepEqual(counts(again), ['31', '2', '9', '13', '3', '3']);
+  assert.equal(again.$('#reset-order').disabled, false);
+  // 検索は、今いる大項目の名前で当たる。
+  assert.doesNotMatch(again.card(name).textContent, /本棚/);
+  again.type('本棚');
+  assert(again.shown().includes(name));
+  again.type('');
+
+  // 元の大項目へ戻すと、移動の記録が消える。
+  alt(again, name, 'ArrowUp', 2);
+  assert.deepEqual(names(again, 'study'), study);
+  assert.deepEqual(names(again, 'library'), library);
+  assert.equal(again.store.get('webui.row-group.v1'), '{}');
+  assert.equal(again.$('#reset-order').disabled, true);
+});
+
+test('初期順に戻すと、移したアプリも元の大項目へ戻る', () => {
+  const page = open();
+  const before = ['study', 'library', 'other', 'monitor', 'layer-c', 'stopped'].map(group => names(page, group));
+  alt(page, names(page, 'study').at(-1), 'ArrowDown');
+  alt(page, names(page, 'monitor')[0], 'ArrowUp');
+  page.$('#reset-order').click();
+  const after = shown => ['study', 'library', 'other', 'monitor', 'layer-c', 'stopped'].map(group => names(shown, group));
+  assert.deepEqual(after(page), before);
+  assert.deepEqual(counts(page), ['31', '3', '8', '13', '3', '3']);
+  assert.equal(page.store.has('webui.row-group.v1'), false);
+  assert.deepEqual(after(open({storage: saved(page)})), before);
+});
+
+test('空にした大項目は残り、閉じた大項目へも移せる', () => {
+  const page = open();
+  names(page, 'study').reverse().forEach(name => alt(page, name, 'ArrowDown'));
+  assert.deepEqual(names(page, 'study'), []);
+  assert.equal(page.$('.app-group[data-group="study"]').hidden, false);
+  assert.equal(page.$('[data-order-group="study"]').dataset.empty, 'true');
+  assert.equal(page.$('[data-group="study"] .group-count').textContent, '0件');
+  alt(page, names(page, 'library')[0], 'ArrowUp');
+  assert.equal(names(page, 'study').length, 1);
+  assert.equal(page.$('[data-order-group="study"]').dataset.empty, undefined);
+
+  const name = names(page, 'monitor').at(-1);
+  assert.equal(page.$('.app-group[data-group="layer-c"]').open, false);
+  alt(page, name, 'ArrowDown');
+  assert.equal(names(page, 'layer-c')[0], name);
+  assert.equal(page.$('.app-group[data-group="layer-c"]').open, true);
+  assert.equal(page.store.has('webui.group.layer-c'), false);
+});
+
+test('これまでの並び順と大項目の順を、移動の記録が無くてもそのまま読む', () => {
+  const ids = group => open().$$(`[data-order-group="${group}"] tr.app-card`).map(row => row.dataset.orderId);
+  const storage = {
+    'webui.group-order.v1': '["monitor","library","study","other","layer-c"]',
+    'webui.row-order.v2.library': JSON.stringify(ids('library').reverse()),
+    'webui.row-order.v2.other-b': JSON.stringify(['spacer:a', ...ids('other').reverse()]),
+  };
+  const page = open({storage});
+  assert.deepEqual(page.$$('[data-order-group="library"] tr.app-card').map(row => row.dataset.orderId), ids('library').reverse());
+  assert.deepEqual(saved(page), storage);
+  // 画面で隣にある大項目（モニタの次は本棚）へ移り、ほかの保存値は変えない。
+  const name = names(page, 'monitor').at(-1);
+  alt(page, name, 'ArrowDown');
+  assert.equal(names(page, 'library')[0], name);
+  assert.equal(page.store.get('webui.row-order.v2.other-b'), storage['webui.row-order.v2.other-b']);
+  assert.equal(page.store.get('webui.group-order.v1'), storage['webui.group-order.v1']);
+  assert.deepEqual(JSON.parse(page.store.get('webui.row-order.v2.library')).slice(1), ids('library').reverse());
+});
+
+test('移動の記録が壊れている・行き先が無いときは、元の大項目に全部出す', () => {
+  const home = open();
+  const id = home.card('miniui').dataset.orderId;
+  for (const value of ['{', '[]', 'null', '3', JSON.stringify({[id]: 'gone', 'https://example.invalid/x': 'study', toString: 'study'}), JSON.stringify({[id]: 5})]) {
+    const page = open({storage: {'webui.row-group.v1': value}});
+    assert.deepEqual(names(page, 'other'), names(home, 'other'), value);
+    assert.equal(page.shown().length, 31);
+    assert.equal(page.store.get('webui.row-group.v1'), value);
+  }
+  const page = open({storage: {'webui.row-group.v1': JSON.stringify({[id]: 'study'})}});
+  assert.equal(names(page, 'study').at(-1), 'miniui');
+});
+
+test('検索中・分類で絞り込み中は別の大項目へ移さない。隙間は移せる', () => {
+  const page = open();
+  const study = names(page, 'study');
+  page.type('toeic');
+  alt(page, 'TOEIC Study', 'ArrowDown', 5);
+  page.type('');
+  page.$('#group-chips .chip[data-group="study"]').click();
+  alt(page, study.at(-1), 'ArrowDown');
+  assert.deepEqual(names(page, 'study'), study);
+  page.$$('#group-chips .chip')[0].click();
+  page.$('#add-spacer').click();
+  page.$('tr.spacer-slot').dispatchEvent(makeEvent('keydown', {bubbles: true, key: 'ArrowDown', altKey: true}));
+  assert.equal(page.$$('[data-order-group="monitor"] tr.spacer-slot').length, 1);
+  assert.equal(open({storage: saved(page)}).$$('[data-order-group="monitor"] tr.spacer-slot').length, 1);
+  page.$('.spacer-remove').click();
+  assert.doesNotMatch(page.store.get('webui.row-order.v2.monitor'), /spacer:/);
+});

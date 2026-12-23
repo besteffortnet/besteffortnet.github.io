@@ -77,24 +77,32 @@ const legacyKey = 'webui.row-order.v2.other';
           assert.equal((await names(other))[1], 'hubterm');
           if (width === 1440) {
             const last = links(other).last();
-            await links(groupC).first().scrollIntoViewIfNeeded();
+            await page.locator('.app-group[data-group="monitor"]').evaluate(el => el.scrollIntoView({block: 'center', behavior: 'instant'}));
             const source = await last.boundingBox();
             const target = await links(groupC).first().boundingBox();
             await page.mouse.move(source.x + source.width / 2, source.y + source.height / 2);
             await page.mouse.down();
             await page.mouse.move(target.x + target.width / 2, target.y + target.height / 2, {steps: 10});
+            // 途中で通ったモニタが1段ひろがるので、ずれた分だけ追いかける。
+            await page.waitForTimeout(300);
+            const now = await links(groupC).first().boundingBox();
+            await page.mouse.move(now.x + now.width / 2, now.y + now.height / 2, {steps: 10});
             await page.mouse.up();
-            assert.deepEqual((await names(other)).sort(), [...tools].sort());
+            // 別の大項目へ離すと、そこへ移る。
+            const moved = tools[0]; // 逆順にしてあるので、一番後ろは最初のアプリ。
+            assert.deepEqual((await names(other)).sort(), tools.filter(name => name !== moved).sort());
+            assert.deepEqual((await names(groupC)).filter(name => name !== moved), [...sites].reverse());
+            assert.equal((await names(groupC)).length, sites.length + 1);
             assert.equal(await page.locator('.drag-placeholder').count(), 0);
           }
 
-          const beforeReload = await names(other);
+          const beforeReload = await names(other), sitesBeforeReload = await names(groupC);
           await title(groupC).press('Enter');
           await page.waitForFunction(() => localStorage.getItem('webui.group.layer-c') === 'closed');
           await page.reload();
           assert.equal(await links(groupC).first().isVisible(), false);
           assert.deepEqual(await names(other), beforeReload);
-          assert.deepEqual(await names(groupC), [...sites].reverse());
+          assert.deepEqual(await names(groupC), sitesBeforeReload);
           assert.deepEqual(await page.evaluate(key => JSON.parse(localStorage.getItem(key)), legacyKey), legacy);
           if (width <= 1000) await page.locator('#more-toggle').tap();
           await page.locator('#add-spacer').click();
