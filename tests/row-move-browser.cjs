@@ -73,15 +73,22 @@ const GROUPS = ['study', 'library', 'other', 'monitor', 'layer-c', 'stopped'];
             return {x: at.left + Math.min(at.width / 2, 120), y: at.top + Math.min(at.height / 2, 40), top: document.querySelector('.theme-bar').getBoundingClientRect().bottom, bottom: innerHeight};
           }, to);
 
+          // 行き先（閉じているときは見出し）が指の下にある。
+          const under = () => page.evaluate(({group, y}) => {
+            const ph = document.querySelector('.drag-placeholder'), box = ph.closest('.app-group');
+            const at = (box.open ? ph : box.querySelector('summary')).getBoundingClientRect();
+            return box.dataset.group === group && y >= at.top - 20 && y <= at.bottom + 20;
+          }, {group: to.group, y});
+
           await send('down', x, y);
           await glide(x + 9, y);
           assert.equal(await page.locator('.drag-placeholder').count(), 1, `${label}: ${name} をつかめない`);
           let reached = false;
           for (let i = 0; i < 400 && !reached; i++) {
             const at = await goal();
-            // 端から離れた場所に見えたら、そこへ動かす。場所を空けた相手のカードがずれても、追いかけない。
+            // 端から離れた場所に見えたら、そこへ動かす。端のスクロールでずれた分は、もう一度合わせる。
             const low = at.y < at.top + 75, high = at.y > at.bottom - 75;
-            if (!low && !high) { await glide(at.x, at.y); await frames(3); reached = await holding() === to.group; }
+            if (!low && !high) { await glide(at.x, at.y); await frames(3); reached = await under(); }
             else if (low && y !== at.top + 8) await glide(at.x, at.top + 8);
             else if (high && y !== at.bottom - 8) await glide(at.x, at.bottom - 8);
             else await frames(2);
@@ -104,7 +111,7 @@ const GROUPS = ['study', 'library', 'other', 'monitor', 'layer-c', 'stopped'];
           if (!cancel && (await opened())[to.group]) {
             // 離した後もカードが指の下に残り、フォーカスも付いてくる。
             const landed = await page.locator('tr:has([data-carry])').boundingBox();
-            assert(y >= landed.y - 40 && y <= landed.y + landed.height + 40, `${label}: 離したカードが飛んだ (${y}, ${JSON.stringify(landed)})`);
+            assert(y >= landed.y - 22 && y <= landed.y + landed.height + 22, `${label}: 離したカードが飛んだ (${y}, ${JSON.stringify(landed)})`);
             assert.equal(await page.evaluate(() => document.activeElement.dataset.carry), '1');
           }
         };
