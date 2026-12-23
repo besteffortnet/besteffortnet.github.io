@@ -79,9 +79,9 @@ const GROUPS = ['study', 'library', 'other', 'monitor', 'layer-c', 'stopped'];
           let reached = false;
           for (let i = 0; i < 400 && !reached; i++) {
             const at = await goal();
-            // 端から離れた場所に見えたら、そこへ動かす。着くまでに動いた分は、もう一度合わせる。
+            // 端から離れた場所に見えたら、そこへ動かす。場所を空けた相手のカードがずれても、追いかけない。
             const low = at.y < at.top + 75, high = at.y > at.bottom - 75;
-            if (!low && !high) { await glide(at.x, at.y); await frames(3); const now = await goal(); reached = Math.abs(now.y - y) < 12 && await holding() === to.group; }
+            if (!low && !high) { await glide(at.x, at.y); await frames(3); reached = await holding() === to.group; }
             else if (low && y !== at.top + 8) await glide(at.x, at.top + 8);
             else if (high && y !== at.bottom - 8) await glide(at.x, at.bottom - 8);
             else await frames(2);
