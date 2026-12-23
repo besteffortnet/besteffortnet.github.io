@@ -976,7 +976,7 @@
           <p>観測時刻の取得にはLAN接続と証明書の信頼が必要です。</p>
         </div>
       </details>
-    <a class="version-link" href="webui-releases.html" aria-label="バージョン履歴と復元方法を開く">v2026.12.23.2</a>
+    <a class="version-link" href="webui-releases.html" aria-label="バージョン履歴と復元方法を開く">v2026.12.23.3</a>
     <button type="button" id="theme-toggle" class="theme-toggle" aria-label="ダークモードに切り替え" title="ダークモードに切り替え">
           <svg class="icon-sun" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
             <circle cx="12" cy="12" r="4"></circle>
@@ -1415,26 +1415,9 @@
     </details>
 
     <details class="app-group panel" data-group="stopped" data-fixed>
-      <summary>停止中 <span class="group-count">1件</span></summary>
+      <summary>停止中 <span class="group-count">0件</span></summary>
       <p class="note">ふだんは動かしていないアプリです。今の状態は「状態を見る」で確かめられます。</p>
       <div class="table-wrap"><table aria-label="停止中"><thead><tr><th>#</th><th>アプリ（サービス）</th><th>GitHubリポジトリ</th><th>概要</th></tr></thead><tbody data-order-group="stopped" data-order-from="other-b other-a other">
-            <tr class="app-card">
-              <td>10</td>
-              <td><a class="service-link" href="http://192.168.68.221:8002/playground.html">Qwen3-TTS Playground / Local Studio</a><span class="port-badge" aria-label="ポート番号 8002" title="接続先の指定ポート">PORT 8002</span> <a class="status-link" aria-label="Qwen3-TTS Playground / Local Studioの状態を見る" href="https://192.168.68.221:8013/service-status.html?app=qwen-tts">状態を見る</a> <span class="note" data-observation-id="qwen-tts">観測時刻：未確認（遷移先で確認）</span></td>
-              <td><a class="repo-link" href="https://github.com/besteffortnet/qwen3-tts-mlx" rel="noopener">besteffortnet/qwen3-tts-mlx</a> <span class="note">Private</span></td>
-              <td>
-                <div class="desc-toggle-row">
-                  <span class="desc-title">概要</span>
-                  <label class="switch" title="概要の表示切替">
-                    <input type="checkbox" class="desc-switch" aria-label="概要の表示切替">
-                    <span class="slider"></span>
-                  </label>
-                </div>
-                <div class="desc-text" hidden>
-                  Ono_Anna固定・検証済み声色10種・読み方7種・品質診断付きQwen3-TTS WebUI（v1.0.0／改善50件）。
-                </div>
-              </td>
-            </tr>
       </tbody></table></div>
     </details>
 
@@ -1509,7 +1492,7 @@
       });
     });
   </script>
-<script src="row-order.js?v=22"></script>
+<script src="row-order.js?v=23"></script>
 <script src="observation-times.js?v=2026.12.23.1"></script>
 <script>
 /* 一覧の検索・絞り込み・概要の先出し。

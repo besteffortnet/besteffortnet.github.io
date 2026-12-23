@@ -38,11 +38,11 @@ const orderKey = 'webui.row-order.v2.library';
 
           // 初期表示は全件。固定バーのボタンはモバイルでも表示される。
           assert.equal(await page.locator('#filter-bar').isVisible(), true);
-          assert.equal(await visibleCards(), 31);
-          assert.equal(await status.textContent(), '全31件を表示');
+          assert.equal(await visibleCards(), 30);
+          assert.equal(await status.textContent(), '全30件を表示');
           assert.equal(await chip('all').getAttribute('aria-pressed'), 'true');
           assert.deepEqual(await page.locator('#group-chips .chip-label').allTextContents(), ['すべて', '教材', '本棚', 'ツールアプリ', 'モニタ', '外部サイト']);
-          assert.deepEqual(await page.locator('#group-chips .chip-count').allTextContents(), ['31', '3', '8', '13', '3', '3']);
+          assert.deepEqual(await page.locator('#group-chips .chip-count').allTextContents(), ['30', '3', '8', '13', '3', '3']);
 
           const clipboardButton = page.locator('.theme-bar #copy-all-links');
           assert.equal(await page.locator('#app-search').evaluate(el => parseFloat(getComputedStyle(el).fontSize) >= 16 && el.getBoundingClientRect().height >= 44), true);
@@ -74,7 +74,7 @@ const orderKey = 'webui.row-order.v2.library';
           await chip('study').click();
           await clipboardButton.click();
           assert.equal(await page.evaluate(() => window.copiedList), expected);
-          assert.match(await page.locator('#copy-all-status').textContent(), /31件/);
+          assert.match(await page.locator('#copy-all-status').textContent(), /30件/);
           await chip('all').click();
 
           // カード: 閉じている間はアプリ名と状態だけ。ポート番号とリポジトリは詳細に入れる。
@@ -125,7 +125,7 @@ const orderKey = 'webui.row-order.v2.library';
           await openQuery('ＰＯＲＴ 8015');
           assert.equal(await visibleCards(), 1);
           assert.equal(await page.locator('tbody tr.app-card:not(.is-filtered-out) .service-link').textContent(), '音の本棚');
-          assert.equal(await status.textContent(), '31件中 1件を表示');
+          assert.equal(await status.textContent(), '30件中 1件を表示');
           assert.equal(await page.locator('.app-group[data-group="library"] .group-count').textContent(), '1/8件');
           assert.equal(await page.locator('.app-group[data-group="study"]').isVisible(), false);
           assert.equal(new URL(page.url()).searchParams.get('q'), 'ＰＯＲＴ 8015');
@@ -140,7 +140,7 @@ const orderKey = 'webui.row-order.v2.library';
           assert.equal(await page.locator('#app-search').inputValue(), '');
           assert.equal(await external.evaluate(el => el.open), false);
           assert.equal(await storedGroup('layer-c'), null);
-          assert.equal(await visibleCards(), 31);
+          assert.equal(await visibleCards(), 30);
           assert.equal(new URL(page.url()).searchParams.has('q'), false);
 
           // 該当なし: 説明と解除ボタンを出す。
@@ -149,7 +149,7 @@ const orderKey = 'webui.row-order.v2.library';
           assert.equal(await page.locator('#empty-state').isVisible(), true);
           await page.locator('#empty-reset').click();
           assert.equal(await page.locator('#empty-state').isVisible(), false);
-          assert.equal(await visibleCards(), 31);
+          assert.equal(await visibleCards(), 30);
 
           // グループチップ: 1つに絞り、もう一度押すと全件へ戻る。
           await chip('library').click();
@@ -158,7 +158,7 @@ const orderKey = 'webui.row-order.v2.library';
           assert.equal(new URL(page.url()).searchParams.get('g'), 'library');
           assert.equal(await page.locator('.app-group[data-group="study"]').isVisible(), false);
           await chip('library').click();
-          assert.equal(await visibleCards(), 31);
+          assert.equal(await visibleCards(), 30);
 
           // 検索中は並べ替えを止め、検索解除後は従来どおり並べ替えられる。
           await openQuery('shelf');
@@ -203,7 +203,7 @@ const orderKey = 'webui.row-order.v2.library';
           assert.equal(await visibleCards(), 1);
           assert.equal(await chip('library').getAttribute('aria-pressed'), 'true');
           await page.goto(origin + '/webui-apps.html?g=unknown');
-          assert.equal(await visibleCards(), 31);
+          assert.equal(await visibleCards(), 30);
 
           assert.deepEqual(errors, []);
           console.log(`PASS ${name} ${width}×${height} search, filters, details and keyboard`);
