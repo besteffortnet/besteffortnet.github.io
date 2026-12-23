@@ -127,6 +127,9 @@
     const id = row.dataset.orderId;
     if (id && home.has(row)) {
       const placement = readPlacement();
+      // 一覧から消えたアプリの記録は、ここで片付ける。
+      const known = new Set(Array.from(home.keys(), item => item.dataset.orderId));
+      Object.keys(placement).forEach(saved => { if (!known.has(saved)) delete placement[saved]; });
       if (home.get(row) === to) delete placement[id]; else placement[id] = to.name;
       try { localStorage.setItem(PLACEMENT_KEY, JSON.stringify(placement)); } catch (_) { /* 保存できないことは save() が伝える。 */ }
     }

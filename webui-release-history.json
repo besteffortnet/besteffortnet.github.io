@@ -2,6 +2,27 @@
   "schema": 1,
   "versions": [
     {
+      "version": "2026.12.23.3",
+      "ref": "webui-apps-v2026.12.23.3",
+      "timestamp": "2026-12-23T09:58:00+09:00",
+      "actor": "Claude",
+      "candidate": true,
+      "summary": "廃止したQwen3-TTS Playgroundを一覧から消す。全30件になり、「停止中」は空のまま残して、止めたアプリの移動先に使えるようにする。並び順・移動先・よく使うアプリの保存値に残っていても、ほかのアプリの並びは変わらない。",
+      "files": [
+        "webui-apps.html",
+        "row-order.js",
+        "webui-release-history.json",
+        "tools/static_ui_inventory.py",
+        "tests/directory-page.test.cjs",
+        "tests/directory-search-browser.cjs",
+        "tests/group-order-browser.cjs",
+        "tests/row-move-browser.cjs",
+        "tests/test_directory_markup.py",
+        "tests/test_observation_mapping.py",
+        "tests/test_vr_service_scope.py"
+      ]
+    },
+    {
       "version": "2026.12.23.2",
       "ref": "webui-apps-v2026.12.23.2",
       "timestamp": "2026-12-23T09:38:00+09:00",

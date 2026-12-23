@@ -48,8 +48,8 @@ test('見出しの件数は実際の行数から出し、停止中は一番下�
   groups.forEach(group => assert.equal(group.querySelector('.group-count').textContent, group.querySelectorAll('tr.app-card').length + '件'));
   assert.equal(groups.at(-1).dataset.group, 'stopped');
   assert.deepEqual(page.$$('#group-chips .chip-label').map(el => el.textContent), ['すべて', '教材', '本棚', 'ツールアプリ', 'モニタ', '外部サイト']);
-  assert.deepEqual(page.$$('#group-chips .chip-count').map(el => el.textContent), ['31', '3', '8', '13', '3', '3']);
-  assert.equal(page.$('#filter-status').textContent, '全31件を表示');
+  assert.deepEqual(page.$$('#group-chips .chip-count').map(el => el.textContent), ['30', '3', '8', '13', '3', '3']);
+  assert.equal(page.$('#filter-status').textContent, '全30件を表示');
 });
 
 test('保存した大項目の順でも、停止中は一番下のまま', () => {
@@ -57,14 +57,28 @@ test('保存した大項目の順でも、停止中は一番下のまま', () =>
   assert.deepEqual(page.$$('.app-group').map(group => group.dataset.group), ['layer-c', 'monitor', 'study', 'library', 'other', 'stopped']);
 });
 
-test('以前の並び順にQwenが入っていても、残りの順を保って停止中へ移る', () => {
+test('一覧から消したアプリが保存値に残っていても、残りの並び・移動先・☆を保つ', () => {
   const ids = open().$$('[data-order-group="other"] tr.app-card').map(row => row.dataset.orderId).reverse();
-  const qwen = 'https://github.com/besteffortnet/qwen3-tts-mlx';
-  const page = open({storage: {'webui.row-order.v2.other-b': JSON.stringify([ids[0], qwen, 'spacer:a', ...ids.slice(1)])}});
-  assert.deepEqual(page.$$('[data-order-group="other"] tr.app-card').map(row => row.dataset.orderId), ids);
+  const gone = 'https://github.com/besteffortnet/qwen3-tts-mlx';
+  const page = open({storage: {
+    'webui.row-order.v2.other-b': JSON.stringify([ids[0], gone, 'spacer:a', ...ids.slice(1)]),
+    'webui.row-order.v2.stopped': JSON.stringify([gone]),
+    'webui.row-group.v1': JSON.stringify({[gone]: 'study', [ids[1]]: 'library'}),
+    'webui.favorites.v1': JSON.stringify([gone, ids[0]]),
+  }});
+  const left = [ids[0], ...ids.slice(2)];
+  assert.deepEqual(page.$$('[data-order-group="other"] tr.app-card').map(row => row.dataset.orderId), left);
   assert.equal(page.$$('[data-order-group="other"] tr.spacer-slot').length, 1);
-  assert.deepEqual(page.$$('[data-order-group="stopped"] tr.app-card').map(row => row.dataset.orderId), [qwen]);
+  assert.equal(page.$$('[data-order-group="library"] tr.app-card').at(-1).dataset.orderId, ids[1]);
+  assert.equal(page.$$('[data-order-group="stopped"] tr.app-card').length, 0);
+  assert.equal(page.$('.app-group[data-group="stopped"] .group-count').textContent, '0件');
+  assert.equal(page.favorites().length, 1);
   assert.equal(page.$('#order-status').textContent, '');
+  assert.equal(page.shown().length, 30);
+  // 次に移したとき、消えたアプリの記録も片付く。
+  alt(page, names(page, 'other').at(-1), 'ArrowDown');
+  assert.doesNotMatch(page.store.get('webui.row-group.v1') + page.store.get('webui.row-order.v2.other-b'), /qwen/);
+  assert.equal(JSON.parse(page.store.get('webui.row-group.v1'))[ids[1]], 'library');
 });
 
 test('検索欄: 絞り込み、URL、解除、該当なし', () => {
@@ -77,12 +91,12 @@ test('検索欄: 絞り込み、URL、解除、該当なし', () => {
   assert.equal(page.$('#empty-state').hidden, false);
   page.$('#clear-query').click();
   assert.equal(page.$('#app-search').value, '');
-  assert.equal(page.shown().length, 31);
-  page.type('qwen');
-  assert.equal(page.$('[data-group="stopped"]').open, true);
+  assert.equal(page.shown().length, 30);
+  page.type('uekiakio.com');
+  assert.equal(page.$('.app-group[data-group="layer-c"]').open, true);
   page.$$('#group-chips .chip')[0].click();
   assert.equal(page.$('#app-search').value, '');
-  assert.equal(page.$('[data-group="stopped"]').open, false);
+  assert.equal(page.$('.app-group[data-group="layer-c"]').open, false);
   assert.equal(open({query: '?q=comic'}).$('#app-search').value, 'comic');
 });
 
@@ -162,7 +176,7 @@ test('アプリを隣の大項目へ移すと、件数・分類・検索がそ�
   alt(page, name, 'ArrowDown');
   assert.deepEqual(names(page, 'study'), study.slice(0, -1));
   assert.deepEqual(names(page, 'library'), [name, ...library]);
-  assert.deepEqual(counts(page), ['31', '2', '9', '13', '3', '3']);
+  assert.deepEqual(counts(page), ['30', '2', '9', '13', '3', '3']);
   assert.equal(page.$('[data-group="library"] .group-count').textContent, '9件');
   assert.equal(page.$('#order-status').textContent, `「${name}」を「本棚」へ移しました。`);
   assert.equal(page.$('#reset-order').disabled, false);
@@ -172,7 +186,7 @@ test('アプリを隣の大項目へ移すと、件数・分類・検索がそ�
   const again = open({storage: saved(page)});
   assert.deepEqual(names(again, 'study'), study.slice(0, -1));
   assert.deepEqual(names(again, 'library'), names(page, 'library'));
-  assert.deepEqual(counts(again), ['31', '2', '9', '13', '3', '3']);
+  assert.deepEqual(counts(again), ['30', '2', '9', '13', '3', '3']);
   assert.equal(again.$('#reset-order').disabled, false);
   // 検索は、今いる大項目の名前で当たる。
   assert.doesNotMatch(again.card(name).textContent, /本棚/);
@@ -196,7 +210,7 @@ test('初期順に戻すと、移したアプリも元の大項目へ戻る', ()
   page.$('#reset-order').click();
   const after = shown => ['study', 'library', 'other', 'monitor', 'layer-c', 'stopped'].map(group => names(shown, group));
   assert.deepEqual(after(page), before);
-  assert.deepEqual(counts(page), ['31', '3', '8', '13', '3', '3']);
+  assert.deepEqual(counts(page), ['30', '3', '8', '13', '3', '3']);
   assert.equal(page.store.has('webui.row-group.v1'), false);
   assert.deepEqual(after(open({storage: saved(page)})), before);
 });
@@ -245,7 +259,7 @@ test('移動の記録が壊れている・行き先が無いときは、元の�
   for (const value of ['{', '[]', 'null', '3', JSON.stringify({[id]: 'gone', 'https://example.invalid/x': 'study', toString: 'study'}), JSON.stringify({[id]: 5})]) {
     const page = open({storage: {'webui.row-group.v1': value}});
     assert.deepEqual(names(page, 'other'), names(home, 'other'), value);
-    assert.equal(page.shown().length, 31);
+    assert.equal(page.shown().length, 30);
     assert.equal(page.store.get('webui.row-group.v1'), value);
   }
   const page = open({storage: {'webui.row-group.v1': JSON.stringify({[id]: 'study'})}});

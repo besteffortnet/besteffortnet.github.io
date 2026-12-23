@@ -81,7 +81,7 @@ const shots = process.env.SCREENSHOT_DIR;
         // 並びと件数。見出しのつまみは指で押せる大きさがある。
         assert.deepEqual(await order(), initial);
         assert.deepEqual(await page.locator('.app-group > summary').evaluateAll(items => items.map(item => item.textContent.trim().replace(/\s+/g, ' '))),
-          ['教材 3件', '本棚 8件', 'ツールアプリ 13件', 'モニタ 3件', '外部サイト 3件', '停止中 1件']);
+          ['教材 3件', '本棚 8件', 'ツールアプリ 13件', 'モニタ 3件', '外部サイト 3件', '停止中 0件']);
         assert.deepEqual(await page.locator('[data-group="monitor"] .service-link').allTextContents(), ['AIタスクモニタ', 'AIエージェント稼働状況', 'M4 バックアップ状況']);
         for (const id of initial) { const box = await grip(id).boundingBox(); assert(box.width >= 44 && box.height >= 44); }
         const before = await opened();
