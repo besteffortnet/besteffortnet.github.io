@@ -77,7 +77,7 @@ const legacyKey = 'webui.row-order.v2.other';
           assert.equal((await names(other))[1], 'hubterm');
           if (width === 1440) {
             const last = links(other).last();
-            await links(groupC).first().scrollIntoViewIfNeeded();
+            await page.locator('.app-group[data-group="monitor"]').evaluate(el => el.scrollIntoView({block: 'center', behavior: 'instant'}));
             const source = await last.boundingBox();
             const target = await links(groupC).first().boundingBox();
             await page.mouse.move(source.x + source.width / 2, source.y + source.height / 2);
