@@ -84,6 +84,7 @@ const legacyKey = 'webui.row-order.v2.other';
             await page.mouse.down();
             await page.mouse.move(target.x + target.width / 2, target.y + target.height / 2, {steps: 10});
             // 途中で通ったモニタが1段ひろがるので、ずれた分だけ追いかける。
+            await page.waitForTimeout(300);
             const now = await links(groupC).first().boundingBox();
             await page.mouse.move(now.x + now.width / 2, now.y + now.height / 2, {steps: 10});
             await page.mouse.up();
