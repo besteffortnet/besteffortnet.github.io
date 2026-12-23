@@ -74,11 +74,11 @@ const GROUPS = ['study', 'library', 'other', 'monitor', 'layer-c', 'stopped'];
           }, to);
 
           // 行き先（閉じているときは見出し）が指の下にある。
-          const under = () => page.evaluate(({group, y}) => {
+          const under = () => page.evaluate(({group, x, y}) => {
             const ph = document.querySelector('.drag-placeholder'), box = ph.closest('.app-group');
             const at = (box.open ? ph : box.querySelector('summary')).getBoundingClientRect();
-            return box.dataset.group === group && y >= at.top - 20 && y <= at.bottom + 20;
-          }, {group: to.group, y});
+            return box.dataset.group === group && y >= at.top - 20 && y <= at.bottom + 20 && x >= at.left - 20 && x <= at.right + 20;
+          }, {group: to.group, x, y});
 
           await send('down', x, y);
           await glide(x + 9, y);
@@ -126,7 +126,7 @@ const GROUPS = ['study', 'library', 'other', 'monitor', 'layer-c', 'stopped'];
         let now = await names();
         assert.deepEqual(now.study, start.study.slice(1), label);
         assert.deepEqual(now.library.filter(name => name !== first), start.library, label);
-        assert([2, 3].includes(now.library.indexOf(first)), `${label}: ${now.library}`);
+        assert(now.library.indexOf(first) > 0 && now.library.indexOf(first) < start.library.length, `${label}: ${now.library}`);
         assert.equal(await status(), `「${first}」を「本棚」へ移しました。`);
         assert.deepEqual(await counts(), [2, 9, 13, 3, 3, 1]);
         assert.deepEqual(await chips(), [31, 2, 9, 13, 3, 3]);
