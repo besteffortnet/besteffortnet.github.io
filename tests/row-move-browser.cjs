@@ -111,7 +111,9 @@ const GROUPS = ['study', 'library', 'other', 'monitor', 'layer-c', 'stopped'];
           if (!cancel && (await opened())[to.group]) {
             // 離した後もカードが指の下に残り、フォーカスも付いてくる。
             const landed = await page.locator('tr:has([data-carry])').boundingBox();
-            assert(y >= landed.y - 22 && y <= landed.y + landed.height + 22, `${label}: 離したカードが飛んだ (${y}, ${JSON.stringify(landed)})`);
+            // ページの一番下では、短くなった分だけ下がることがある。
+            const atEnd = await page.evaluate(() => scrollY + innerHeight >= document.documentElement.scrollHeight - 2);
+            assert(y >= landed.y - (atEnd ? landed.height : 22) && y <= landed.y + landed.height + 22, `${label}: 離したカードが飛んだ (${y}, ${JSON.stringify(landed)})`);
             assert.equal(await page.evaluate(() => document.activeElement.dataset.carry), '1');
           }
         };
