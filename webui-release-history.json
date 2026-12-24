@@ -2,6 +2,18 @@
   "schema": 1,
   "versions": [
     {
+      "version": "2026.12.24.1",
+      "ref": "webui-apps-v2026.12.24.1",
+      "timestamp": "2026-12-24T15:42:00+09:00",
+      "actor": "Claude",
+      "candidate": true,
+      "summary": "アプリ名「9mile」を「創作スタジオ」に変える。接続先・リポジトリ・状態観測のIDは変えない。前の版の後に登録したrenewal-ledgerもこの版に含む。",
+      "files": [
+        "webui-apps.html",
+        "webui-release-history.json"
+      ]
+    },
+    {
       "version": "2026.12.23.3",
       "ref": "webui-apps-v2026.12.23.3",
       "timestamp": "2026-12-23T09:58:00+09:00",
